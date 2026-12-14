@@ -13,6 +13,10 @@ Everything here is evidence for a go/no-go on the full implementation. Nothing i
 
 ## Resume point
 
+**UPDATE 2026-12-14 (later): P0 (`66be06e`) and P1 (`57b8f84`) done and closed. P2 gate FAILED: STOPPED for owner decision.** A same-assembly `JsonSerializerContext` does not see a converter stamped by our generator (evidence: `consumers/gate-same-assembly-stamp`). Owner must choose the explicit-attribute alternative before P2 proceeds (options recorded in Beads `oe-o53.3` notes). Context is safe to clear. Docker/Colima was flaky: `RelationalTests` (Testcontainers Postgres) hung; run `dotnet test --solution LayeredCraft.OptimizedEnums.slnx -- --filter-not-class "*RelationalTests"` if Docker misbehaves.
+
+Earlier state:
+
 State (2026-12-14, after Beads setup):
 
 - **Authorized next action:** local implementation of 2.0.0 per `03-implementation-plan-2.0.md`, starting with **P0 (`oe-o53.1`)**. Owner decisions are recorded in the epic `oe-o53` (design field) and section 12 of the plan. Do not push, open a PR, publish, or touch Jedi Duel; stop at the publication gate after P6 (`oe-o53.7`).
