@@ -40,11 +40,6 @@ internal static class EnumSyntaxProvider
         var hasNotNullWhen = compilation.GetTypeByMetadataName(
             "System.Diagnostics.CodeAnalysis.NotNullWhenAttribute") is not null;
 
-        // The static-abstract lookup interface only exists in the net10.0 runtime asset. Detecting it by metadata
-        // name keeps netstandard2.0 / net8 / net9 consumers on the existing output.
-        var implementsLookup = compilation.GetTypeByMetadataName(
-            "LayeredCraft.OptimizedEnums.IOptimizedEnumLookup`2") is not null;
-
         // OE0001: Must be partial
         var isPartial = classDecl.Modifiers.Any(static m => m.IsKind(SyntaxKind.PartialKeyword));
         if (!isPartial)
@@ -64,8 +59,7 @@ internal static class EnumSyntaxProvider
                 Diagnostics: diagnostics.ToEquatableArray(),
                 IndexedProperties: EquatableArray<IndexedPropertyInfo>.Empty,
                 Location: location,
-                HasNotNullWhenAttribute: hasNotNullWhen,
-                ImplementsLookupInterface: implementsLookup);
+                HasNotNullWhenAttribute: hasNotNullWhen);
         }
 
         // Extract TValue (second type argument of OptimizedEnum<TEnum, TValue>)
@@ -167,8 +161,7 @@ internal static class EnumSyntaxProvider
             Diagnostics: diagnostics.ToEquatableArray(),
             IndexedProperties: indexedProperties,
             Location: location,
-            HasNotNullWhenAttribute: hasNotNullWhen,
-                ImplementsLookupInterface: implementsLookup);
+            HasNotNullWhenAttribute: hasNotNullWhen);
     }
 
     private static INamedTypeSymbol? FindOptimizedEnumBase(

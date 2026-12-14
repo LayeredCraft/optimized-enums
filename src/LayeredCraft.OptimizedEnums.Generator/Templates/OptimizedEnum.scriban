@@ -11,7 +11,7 @@
 
 {{ preamble ~}}
 {{ generated_code_attribute }}
-partial class {{ class_name }}{{ if implements_lookup_interface }} : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<{{ fully_qualified_class_name }}, {{ value_type_fully_qualified }}>{{ end }}
+partial class {{ class_name }} : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<{{ fully_qualified_class_name }}, {{ value_type_fully_qualified }}>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<{{ fully_qualified_class_name }}> s_all =
         global::System.Array.AsReadOnly(new {{ fully_qualified_class_name }}[]

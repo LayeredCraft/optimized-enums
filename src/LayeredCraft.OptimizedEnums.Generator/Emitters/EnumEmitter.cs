@@ -28,7 +28,6 @@ internal static class EnumEmitter
             Preamble = BuildPreamble(info),
             Suffix = BuildSuffix(info),
             info.HasNotNullWhenAttribute,
-            info.ImplementsLookupInterface,
         };
 
         // Use the fully-qualified name (minus "global::") as the hint name to avoid

@@ -56,12 +56,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference
-      Include="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
-      PrivateAssets="all" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Meziantou.Polyfill">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -123,13 +117,13 @@
     </ItemGroup>
   </Target>
 
-  <!-- The core runtime is multi-targeted (netstandard2.0;net10.0). The generator itself only references the
-       netstandard2.0 build, so the net10.0 build (which adds IOptimizedEnumLookup) is built explicitly for packing. -->
-  <Target Name="BuildCoreNet10" BeforeTargets="Build;Pack;GenerateNuspec">
+  <!-- The generator finds the runtime types by metadata name only, so it does not reference the net10.0 runtime assembly
+       (a netstandard2.0 analyzer cannot). The runtime is built here only so it can be packed into lib/net10.0. -->
+  <Target Name="BuildCoreRuntime" BeforeTargets="Build;Pack;GenerateNuspec" Condition="'$(GeneratorFlavor)' == 'Core'">
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
       Targets="Build"
-      Properties="TargetFramework=net10.0;Configuration=$(Configuration)" />
+      Properties="Configuration=$(Configuration)" />
   </Target>
 
   <!-- Pack generator DLL into analyzers folder -->
@@ -139,17 +133,7 @@
       Pack="true"
       PackagePath="analyzers/dotnet/cs"
       Visible="false" />
-    <!-- Pack runtime DLL into analyzers (so the generator can reference it) and lib (for consumers) -->
-    <None
-      Include="$(OutputPath)\LayeredCraft.OptimizedEnums.dll"
-      Pack="true"
-      PackagePath="analyzers/dotnet/cs"
-      Visible="false" />
-    <None
-      Include="$(OutputPath)\LayeredCraft.OptimizedEnums.dll"
-      Pack="true"
-      PackagePath="lib/netstandard2.0"
-      Visible="true" />
+    <!-- The runtime assembly ships only in lib/net10.0 (consumers); it is not copied into analyzers/. -->
     <None
       Include="..\LayeredCraft.OptimizedEnums\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.dll"
       Pack="true"
@@ -160,10 +144,5 @@
       Pack="true"
       PackagePath="lib/net10.0"
       Visible="false" />
-    <None
-      Include="$(OutputPath)\LayeredCraft.OptimizedEnums.xml"
-      Pack="true"
-      PackagePath="lib/netstandard2.0"
-      Visible="true" />
   </ItemGroup>
 </Project>

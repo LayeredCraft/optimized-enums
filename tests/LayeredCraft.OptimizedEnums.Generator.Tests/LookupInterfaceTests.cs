@@ -1,12 +1,10 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using System.Reflection;
 
 namespace LayeredCraft.OptimizedEnums.Generator.Tests;
 
 /// <summary>
-/// Generated enums implement <c>IOptimizedEnumLookup&lt;TSelf, TValue&gt;</c> only when the compilation can see it, i.e.
-/// the consumer resolved the net10.0 runtime asset. netstandard2.0 consumers keep today's output unchanged.
+/// Every generated enum implements <c>IOptimizedEnumLookup&lt;TSelf, TValue&gt;</c>.
 /// </summary>
 public class LookupInterfaceTests
 {
@@ -24,16 +22,10 @@ public class LookupInterfaceTests
         }
         """;
 
-    private static string NetStandardRuntimePath() =>
-        typeof(LookupInterfaceTests).Assembly
-            .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Single(a => a.Key == "NetStandardRuntimePath")
-            .Value!;
-
-    private static (string Generated, IReadOnlyList<Diagnostic> Errors) Run(string? runtimePath = null)
+    private static (string Generated, IReadOnlyList<Diagnostic> Errors) Run()
     {
         var (driver, compilation) = GeneratorTestHelpers.GenerateFromSource(
-            new CodeGenerationOptions { SourceCode = Source, RuntimeAssemblyPath = runtimePath, LanguageVersion = LanguageVersion.Latest });
+            new CodeGenerationOptions { SourceCode = Source, LanguageVersion = LanguageVersion.Latest });
         var result = driver.GetRunResult();
         var output = compilation.AddSyntaxTrees(result.GeneratedTrees);
         var errors = output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
@@ -41,21 +33,11 @@ public class LookupInterfaceTests
     }
 
     [Fact]
-    public void ANet10ConsumerGetsTheLookupInterface()
+    public void EveryGeneratedEnumImplementsTheLookupInterface()
     {
         var (generated, errors) = Run();
 
         generated.Should().Contain("IOptimizedEnumLookup<global::MyApp.Domain.OrderStatus, int>");
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void ANetStandard2ConsumerGetsNoInterfaceAndStillCompiles()
-    {
-        var (generated, errors) = Run(NetStandardRuntimePath());
-
-        generated.Should().NotContain("IOptimizedEnumLookup");
-        generated.Should().Contain("TryFromValue");
         errors.Should().BeEmpty();
     }
 }

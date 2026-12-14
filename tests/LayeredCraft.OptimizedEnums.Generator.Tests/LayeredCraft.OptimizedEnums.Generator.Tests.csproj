@@ -40,13 +40,4 @@
     <Folder Include="Snapshots\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- The netstandard2.0 runtime asset has no static-abstract interface; tests compile against it to prove
-         existing netstandard2.0 consumers are unaffected. -->
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>NetStandardRuntimePath</_Parameter1>
-      <_Parameter2>$(MSBuildThisFileDirectory)..\..\src\LayeredCraft.OptimizedEnums\bin\$(Configuration)\netstandard2.0\LayeredCraft.OptimizedEnums.dll</_Parameter2>
-    </AssemblyAttribute>
-  </ItemGroup>
-
 </Project>
