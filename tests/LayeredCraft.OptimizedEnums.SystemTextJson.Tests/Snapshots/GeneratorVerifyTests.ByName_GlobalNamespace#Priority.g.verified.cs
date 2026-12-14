@@ -11,7 +11,7 @@
 #nullable enable
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.Generator", "REPLACED")]
-partial class Priority
+partial class Priority : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<global::Priority, int>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::Priority> s_all =
         global::System.Array.AsReadOnly(new global::Priority[]

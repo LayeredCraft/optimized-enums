@@ -16,7 +16,8 @@ internal sealed record EnumInfo(
     EquatableArray<DiagnosticInfo> Diagnostics,
     EquatableArray<IndexedPropertyInfo> IndexedProperties,
     LocationInfo? Location,
-    bool HasNotNullWhenAttribute
+    bool HasNotNullWhenAttribute,
+    bool ImplementsLookupInterface
 )
 {
     // Location is intentionally excluded from equality so that a position-only change
@@ -32,12 +33,13 @@ internal sealed record EnumInfo(
         && ContainingTypeNames == other.ContainingTypeNames
         && Diagnostics == other.Diagnostics
         && IndexedProperties == other.IndexedProperties
-        && HasNotNullWhenAttribute == other.HasNotNullWhenAttribute;
+        && HasNotNullWhenAttribute == other.HasNotNullWhenAttribute
+        && ImplementsLookupInterface == other.ImplementsLookupInterface;
 
     public override int GetHashCode()
     {
         var h = HashCode.Combine(Namespace, ClassName, FullyQualifiedClassName, ValueTypeFullyQualified,
             MemberNames, ContainingTypeNames, Diagnostics, IndexedProperties);
-        return HashCode.Combine(h, HasNotNullWhenAttribute);
+        return HashCode.Combine(h, HasNotNullWhenAttribute, ImplementsLookupInterface);
     }
 }

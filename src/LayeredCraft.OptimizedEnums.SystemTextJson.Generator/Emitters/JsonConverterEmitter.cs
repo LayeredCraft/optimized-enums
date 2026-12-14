@@ -29,6 +29,7 @@ internal static class JsonConverterEmitter
             info.FullyQualifiedClassName,
             info.ValueTypeFullyQualified,
             info.ValueTypeIsReferenceType,
+            ValueKind = ClassifyValueKind(info.ValueTypeFullyQualified),
             IsByName = info.ConverterType == OptimizedEnumJsonConverterType.ByName,
             Preamble = BuildPreamble(info),
             Suffix = BuildSuffix(info),
@@ -48,6 +49,18 @@ internal static class JsonConverterEmitter
                 ex.Message));
         }
     }
+
+    // Value types the generated converter reads and writes with direct Utf8JsonReader/Utf8JsonWriter calls, which
+    // keeps it free of the reflection-based generic JsonSerializer (IL2026/IL3050) under NativeAOT. Anything else
+    // keeps the generic path, which is not AOT-safe and is documented as such.
+    private static string ClassifyValueKind(string valueType) => valueType switch
+    {
+        "string" or "global::System.String" => "string",
+        "int" or "global::System.Int32" => "int",
+        "long" or "global::System.Int64" => "long",
+        "global::System.Guid" => "guid",
+        _ => "other",
+    };
 
     private static string BuildPreamble(JsonConverterInfo info)
     {

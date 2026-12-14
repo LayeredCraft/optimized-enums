@@ -26,7 +26,10 @@ internal sealed class OrderStatusValueJsonConverter
         global::System.Text.Json.JsonSerializerOptions options)
     {
 
-        var value = global::System.Text.Json.JsonSerializer.Deserialize<int>(ref reader, options);
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.Number || !reader.TryGetInt32(out var value))
+            throw new global::System.Text.Json.JsonException(
+                $"Expected a JSON integer for OrderStatus but got {reader.TokenType}.");
+
 
         if (!global::MyApp.Domain.OrderStatus.TryFromValue(value, out var result))
             throw new global::System.Text.Json.JsonException(
@@ -39,5 +42,7 @@ internal sealed class OrderStatusValueJsonConverter
         global::System.Text.Json.Utf8JsonWriter writer,
         global::MyApp.Domain.OrderStatus value,
         global::System.Text.Json.JsonSerializerOptions options)
-        => global::System.Text.Json.JsonSerializer.Serialize(writer, value.Value, options);
+
+        => writer.WriteNumberValue(value.Value);
+
 }

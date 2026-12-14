@@ -33,6 +33,9 @@ internal class CodeGenerationOptions
     /// <summary>Gets or initializes optional diagnostics to suppress during compilation.</summary>
     internal Dictionary<string, ReportDiagnostic>? DiagnosticsToSuppress { get; init; } = null;
 
+    /// <summary>Overrides which build of the runtime assembly the test compilation references (default: this test's own).</summary>
+    internal string? RuntimeAssemblyPath { get; init; } = null;
+
     /// <summary>Gets or initializes the name of the test assembly.</summary>
     internal string AssemblyName { get; init; } = "TestsAssembly";
 }
@@ -147,12 +150,10 @@ internal static class GeneratorTestHelpers
             ..Net110.References.All.ToList(),
 #elif NET10_0
             .. Net100.References.All.ToList(),
-#elif NET9_0
-            .. Net90.References.All.ToList(),
 #else
-            .. Net80.References.All.ToList(),
+            .. Net100.References.All.ToList(),
 #endif
-            MetadataReference.CreateFromFile(typeof(OptimizedEnum<,>).Assembly.Location),
+            MetadataReference.CreateFromFile(options.RuntimeAssemblyPath ?? typeof(OptimizedEnum<,>).Assembly.Location),
         ];
 
         var compilationOptions = new CSharpCompilationOptions(

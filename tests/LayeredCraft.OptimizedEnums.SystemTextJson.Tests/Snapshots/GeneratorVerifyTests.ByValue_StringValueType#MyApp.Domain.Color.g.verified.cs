@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.Generator", "REPLACED")]
-partial class Color
+partial class Color : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<global::MyApp.Domain.Color, string>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::MyApp.Domain.Color> s_all =
         global::System.Array.AsReadOnly(new global::MyApp.Domain.Color[]

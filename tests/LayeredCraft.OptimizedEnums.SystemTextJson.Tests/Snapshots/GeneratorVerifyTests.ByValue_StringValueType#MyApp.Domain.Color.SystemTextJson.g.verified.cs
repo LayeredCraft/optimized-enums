@@ -26,13 +26,14 @@ internal sealed class ColorValueJsonConverter
         global::System.Text.Json.JsonSerializerOptions options)
     {
 
-        if (reader.TokenType == global::System.Text.Json.JsonTokenType.Null)
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
             throw new global::System.Text.Json.JsonException(
-                $"Expected a non-null JSON value for Color.");
+                $"Expected a JSON string for Color but got {reader.TokenType}.");
 
-        var value = global::System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
+        var value = reader.GetString()!;
 
-        if (value is null || !global::MyApp.Domain.Color.TryFromValue(value, out var result))
+
+        if (!global::MyApp.Domain.Color.TryFromValue(value, out var result))
             throw new global::System.Text.Json.JsonException(
                 $"'{value}' is not a valid value for Color.");
 
@@ -43,5 +44,7 @@ internal sealed class ColorValueJsonConverter
         global::System.Text.Json.Utf8JsonWriter writer,
         global::MyApp.Domain.Color value,
         global::System.Text.Json.JsonSerializerOptions options)
-        => global::System.Text.Json.JsonSerializer.Serialize(writer, value.Value, options);
+
+        => writer.WriteStringValue(value.Value);
+
 }

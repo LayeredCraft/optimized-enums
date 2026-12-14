@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.Generator", "REPLACED")]
-partial class ForceAlignment
+partial class ForceAlignment : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<global::MyApp.Domain.ForceAlignment, int>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::MyApp.Domain.ForceAlignment> s_all =
         global::System.Array.AsReadOnly(new global::MyApp.Domain.ForceAlignment[]

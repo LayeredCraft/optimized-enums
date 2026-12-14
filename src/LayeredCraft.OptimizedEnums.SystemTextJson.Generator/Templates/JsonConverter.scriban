@@ -47,7 +47,25 @@ internal sealed class {{ converter_class_name }}
         global::System.Type typeToConvert,
         global::System.Text.Json.JsonSerializerOptions options)
     {
-{{ if value_type_is_reference_type }}
+{{ if value_kind == "string" }}
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+            throw new global::System.Text.Json.JsonException(
+                $"Expected a JSON string for {{ class_name }} but got {reader.TokenType}.");
+
+        var value = reader.GetString()!;
+{{ else if value_kind == "int" }}
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.Number || !reader.TryGetInt32(out var value))
+            throw new global::System.Text.Json.JsonException(
+                $"Expected a JSON integer for {{ class_name }} but got {reader.TokenType}.");
+{{ else if value_kind == "long" }}
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.Number || !reader.TryGetInt64(out var value))
+            throw new global::System.Text.Json.JsonException(
+                $"Expected a JSON integer for {{ class_name }} but got {reader.TokenType}.");
+{{ else if value_kind == "guid" }}
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String || !reader.TryGetGuid(out var value))
+            throw new global::System.Text.Json.JsonException(
+                $"Expected a JSON Guid string for {{ class_name }} but got {reader.TokenType}.");
+{{ else if value_type_is_reference_type }}
         if (reader.TokenType == global::System.Text.Json.JsonTokenType.Null)
             throw new global::System.Text.Json.JsonException(
                 $"Expected a non-null JSON value for {{ class_name }}.");
@@ -59,7 +77,8 @@ internal sealed class {{ converter_class_name }}
                 $"'{value}' is not a valid value for {{ class_name }}.");
 {{ else }}
         var value = global::System.Text.Json.JsonSerializer.Deserialize<{{ value_type_fully_qualified }}>(ref reader, options);
-
+{{ end }}
+{{ if value_kind != "other" || !value_type_is_reference_type }}
         if (!{{ fully_qualified_class_name }}.TryFromValue(value, out var result))
             throw new global::System.Text.Json.JsonException(
                 $"'{value}' is not a valid value for {{ class_name }}.");
@@ -71,6 +90,12 @@ internal sealed class {{ converter_class_name }}
         global::System.Text.Json.Utf8JsonWriter writer,
         {{ fully_qualified_class_name }} value,
         global::System.Text.Json.JsonSerializerOptions options)
+{{ if value_kind == "string" || value_kind == "guid" }}
+        => writer.WriteStringValue(value.Value);
+{{ else if value_kind == "int" || value_kind == "long" }}
+        => writer.WriteNumberValue(value.Value);
+{{ else }}
         => global::System.Text.Json.JsonSerializer.Serialize(writer, value.Value, options);
+{{ end }}
 {{ end ~}}
 }{{ suffix }}
