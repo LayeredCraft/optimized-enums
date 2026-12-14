@@ -441,3 +441,11 @@ Thumbs.db
 
 # Internal specs — not tracked in source control
 docs/specs/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+.beads.gate.lock

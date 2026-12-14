@@ -13,9 +13,12 @@ Everything here is evidence for a go/no-go on the full implementation. Nothing i
 
 ## Resume point
 
-State (2026-12-14):
+State (2026-12-14, after Beads setup):
 
-- Branch `spike/json-context-static-abstract` in worktree `.../layered-craft/worktrees/optimized-enums-spike`. Main checkout untouched on `main` at `1a0ef5e`.
-- Owner accepted the spike and set direction: **2.0.0 major**, net10/net11 only, three package identities kept, consolidated generator kept, remove CS0436 at the source.
-- `03-implementation-plan-2.0.md` is the plan. **Next step is owner approval of it** (open decisions in section 12). Nothing is implemented; no push, PR, publish or Jedi Duel change is authorized.
-- To resume: read 03, then `git log --oneline main..HEAD` and `dotnet test --solution LayeredCraft.OptimizedEnums.slnx` (255 tests at `0882126`).
+- **Authorized next action:** local implementation of 2.0.0 per `03-implementation-plan-2.0.md`, starting with **P0 (`oe-o53.1`)**. Owner decisions are recorded in the epic `oe-o53` (design field) and section 12 of the plan. Do not push, open a PR, publish, or touch Jedi Duel; stop at the publication gate after P6 (`oe-o53.7`).
+- Branch `spike/json-context-static-abstract`, worktree `/Users/ncipollina/source/repos/layered-craft/worktrees/optimized-enums-spike`. Main checkout `.../layered-craft/optimized-enums` is on `main` at `1a0ef5e` and holds the shared Beads store (`.beads/embeddeddolt`, untracked; the worktree has `.beads/redirect` to it).
+- Commits: `c3e6e6e` spike, `0882126` consolidation/packaging, `d9ea412` 2.0 plan, then the Beads config commit.
+- Beads (prefix `oe`, Dolt remote `origin` = `git+ssh://git@github.com/LayeredCraft/optimized-enums.git`, sync via `bd dolt pull` / `bd dolt push` to `refs/dolt/data`, never `--force`; `.beads/issues.jsonl` is never committed):
+  epic `oe-o53`; `oe-o53.1` P0 -> `.2` P1 -> `.3` P2 -> `.4` P3 -> `.5` P4; `.6` P5 after `.3`; `.7` P6 after `.5` and `.6`.
+- P2 starts with a gate: prove same-assembly `JsonSerializerContext` sees the generator-stamped converter; if not, stop and present the explicit-attribute alternative.
+- To resume: `bd dolt pull`, `bd ready`, read epic `oe-o53` and `03-implementation-plan-2.0.md`, `git log --oneline main..HEAD`, `dotnet test --solution LayeredCraft.OptimizedEnums.slnx` (255 tests at `0882126`).
