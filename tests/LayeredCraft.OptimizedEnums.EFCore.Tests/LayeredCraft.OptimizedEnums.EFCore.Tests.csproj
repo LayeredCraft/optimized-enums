@@ -47,8 +47,7 @@
          Neither runs as an analyzer on this project — the snapshot tests drive them
          in-process via CSharpGeneratorDriver, and the integration tests use
          manually-defined converters. -->
-    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" />
-    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.EFCore.Generator\LayeredCraft.OptimizedEnums.EFCore.Generator.csproj" />
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" AdditionalProperties="GeneratorFlavor=All" />
   </ItemGroup>
 
   <ItemGroup>

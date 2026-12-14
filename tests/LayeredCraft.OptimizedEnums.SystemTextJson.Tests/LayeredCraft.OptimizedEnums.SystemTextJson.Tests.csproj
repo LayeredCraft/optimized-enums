@@ -39,9 +39,8 @@
   <ItemGroup>
     <!-- Core library + its generator (to produce FromName/FromValue in test compilations) -->
     <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj" />
-    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" />
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" AdditionalProperties="GeneratorFlavor=All" />
     <!-- STJ generator under test -->
-    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.SystemTextJson.Generator\LayeredCraft.OptimizedEnums.SystemTextJson.Generator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

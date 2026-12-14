@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Packaging project for the NuGet package LayeredCraft.OptimizedEnums.SystemTextJson. Contents:
+      analyzers/  the SystemTextJson flavor of LayeredCraft.OptimizedEnums.Generator (the [OptimizedEnumJsonConverter] generator)
+      lib/net10.0 the shared, reflection-free converters (project LayeredCraft.OptimizedEnums.SystemTextJson)
+      lib/netstandard2.0/_._  keeps the package restorable for netstandard2.0, net8.0 and net9.0 consumers
+    System.Text.Json stays out of the core runtime assembly; it is only a dependency of this package.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <PackageId>LayeredCraft.OptimizedEnums.SystemTextJson</PackageId>
+    <AssemblyName>LayeredCraft.OptimizedEnums.SystemTextJson.Package</AssemblyName>
+    <Title>LayeredCraft.OptimizedEnums.SystemTextJson</Title>
+    <Description>System.Text.Json support for LayeredCraft.OptimizedEnums: reflection-free shared converters for source-generated JsonSerializerContext (net10.0+), plus source-generated [OptimizedEnumJsonConverter] converters (netstandard2.0+).</Description>
+    <PackageTags>enum;source-generator;smart-enum;dotnet;csharp;system-text-json;json;aot</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Public dependency: consumers get the core package. -->
+    <ProjectReference Include="..\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" />
+    <!-- Public dependency for the generated converters. VersionOverride keeps net9.0 consumers off the 10.x CPM pin. -->
+    <PackageReference Include="System.Text.Json" VersionOverride="9.0.16" />
+  </ItemGroup>
+  <Target Name="BuildPackageContents" BeforeTargets="Build;Pack;GenerateNuspec">
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj"
+      Targets="Build"
+      Properties="GeneratorFlavor=SystemTextJson;Configuration=$(Configuration)" />
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums.SystemTextJson\LayeredCraft.OptimizedEnums.SystemTextJson.csproj"
+      Targets="Build"
+      Properties="Configuration=$(Configuration)"
+      RemoveProperties="TargetFramework;TargetFrameworks" />
+  </Target>
+  <ItemGroup>
+    <None Include="build\LayeredCraft.OptimizedEnums.SystemTextJson.targets" Pack="true" PackagePath="build/" Visible="false" />
+    <None Include="_._" Pack="true" PackagePath="lib/netstandard2.0/_._" Visible="false" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.Generator\bin\flavors\SystemTextJson\$(Configuration)\LayeredCraft.OptimizedEnums.SystemTextJson.Generator.dll"
+      Pack="true"
+      PackagePath="analyzers/dotnet/cs"
+      Visible="false" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.SystemTextJson\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.SystemTextJson.dll"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.SystemTextJson\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.SystemTextJson.xml"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
+  </ItemGroup>
+</Project>

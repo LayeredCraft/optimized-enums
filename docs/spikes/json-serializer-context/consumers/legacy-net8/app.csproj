@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>Major</RollForward></PropertyGroup>
+  <ItemGroup><PackageReference Include="LayeredCraft.OptimizedEnums" Version="@VERSION@" /><PackageReference Include="LayeredCraft.OptimizedEnums.SystemTextJson" Version="@VERSION@" /><Compile Include="../legacy-ns2/L.cs" /></ItemGroup>
+</Project>

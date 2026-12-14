@@ -18,6 +18,43 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
+  <!--
+    One project, all source generators. GeneratorFlavor selects which generators are compiled into the assembly, so each
+    NuGet package ships only its own generator (a consumer of the core package never gets the System.Text.Json or EF Core
+    attributes injected, which would otherwise cause CS0436 and unexpected types):
+      All                 every generator (used by in-process generator tests)
+      CoreSystemTextJson  core + System.Text.Json (what a project that references both packages runs)
+      Core            LayeredCraft.OptimizedEnums            (LayeredCraft.OptimizedEnums.Generator.dll); the default
+      SystemTextJson  LayeredCraft.OptimizedEnums.SystemTextJson (LayeredCraft.OptimizedEnums.SystemTextJson.Generator.dll)
+      EFCore          LayeredCraft.OptimizedEnums.EFCore     (LayeredCraft.OptimizedEnums.EFCore.Generator.dll)
+    Each flavor builds into its own obj/ and bin/ folder so flavors can be built side by side.
+  -->
+  <PropertyGroup>
+    <GeneratorFlavor Condition="'$(GeneratorFlavor)' == ''">Core</GeneratorFlavor>
+    <!-- Only the Core flavor is this project's own NuGet package; the SystemTextJson and EFCore packages are packed by their
+         own packaging projects, which build the matching flavor of this project. -->
+    <IsPackable Condition="'$(GeneratorFlavor)' != 'Core'">false</IsPackable>
+    <IncludeCore Condition="'$(GeneratorFlavor)' == 'All' or '$(GeneratorFlavor)' == 'Core' or '$(GeneratorFlavor)' == 'CoreSystemTextJson'">true</IncludeCore>
+    <IncludeSystemTextJson Condition="'$(GeneratorFlavor)' == 'All' or '$(GeneratorFlavor)' == 'SystemTextJson' or '$(GeneratorFlavor)' == 'CoreSystemTextJson'">true</IncludeSystemTextJson>
+    <IncludeEFCore Condition="'$(GeneratorFlavor)' == 'All' or '$(GeneratorFlavor)' == 'EFCore'">true</IncludeEFCore>
+    <AssemblyName Condition="'$(GeneratorFlavor)' == 'SystemTextJson'">LayeredCraft.OptimizedEnums.SystemTextJson.Generator</AssemblyName>
+    <AssemblyName Condition="'$(GeneratorFlavor)' == 'EFCore'">LayeredCraft.OptimizedEnums.EFCore.Generator</AssemblyName>
+    <IntermediateOutputPath>$(MSBuildProjectDirectory)\obj\flavors\$(GeneratorFlavor)\$(Configuration)\</IntermediateOutputPath>
+    <OutputPath>$(MSBuildProjectDirectory)\bin\flavors\$(GeneratorFlavor)\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IncludeCore)' != 'true'">
+    <Compile Remove="Diagnostics\**;Emitters\**;Models\**;Providers\**;OptimizedEnumGenerator.cs;TrackingNames.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeSystemTextJson)' != 'true'">
+    <Compile Remove="SystemTextJson\**" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeEFCore)' != 'true'">
+    <Compile Remove="EFCore\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference
       Include="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
@@ -42,14 +79,38 @@
 
   <!-- Embed Scriban templates as resources -->
   <ItemGroup>
-    <Compile Remove="Templates\*.scriban" />
-    <EmbeddedResource Include="Templates\*.scriban" />
+    <Compile Remove="**\*.scriban" />
+    <EmbeddedResource Include="Templates\*.scriban" Condition="'$(IncludeCore)' == 'true'" />
+    <EmbeddedResource Include="SystemTextJson\Templates\*.scriban" Condition="'$(IncludeSystemTextJson)' == 'true'" />
+    <EmbeddedResource Include="EFCore\Templates\*.scriban" Condition="'$(IncludeEFCore)' == 'true'" />
   </ItemGroup>
 
-  <ItemGroup>
-    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
-    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
-  </ItemGroup>
+  <!-- Release tracking (RS2000/RS2002) wants exactly one AnalyzerReleases pair per assembly that lists exactly the rules the
+       assembly defines. Each generator keeps its own fragment; the pair for a flavor is composed from the fragments of the
+       generators that flavor contains. -->
+  <Target Name="ComposeAnalyzerReleases" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFile">
+    <ReadLinesFromFile File="AnalyzerReleases.Unshipped.md" Condition="'$(IncludeCore)' == 'true'">
+      <Output TaskParameter="Lines" ItemName="_ReleaseRow" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="SystemTextJson\AnalyzerReleases.Unshipped.md" Condition="'$(IncludeSystemTextJson)' == 'true'">
+      <Output TaskParameter="Lines" ItemName="_ReleaseRow" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="EFCore\AnalyzerReleases.Unshipped.md" Condition="'$(IncludeEFCore)' == 'true'">
+      <Output TaskParameter="Lines" ItemName="_ReleaseRow" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_ReleaseRule Include="@(_ReleaseRow)" Condition="$([System.String]::new('%(Identity)').TrimStart().StartsWith('OE'))" />
+      <_ReleaseLine Include="### New Rules" />
+      <_ReleaseLine Include=" Rule ID | Category | Severity | Notes" />
+      <_ReleaseLine Include="---------|----------|----------|------" />
+      <_ReleaseLine Include="@(_ReleaseRule)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)AnalyzerReleases.Unshipped.md" Lines="@(_ReleaseLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+      <AdditionalFiles Include="$(IntermediateOutputPath)AnalyzerReleases.Unshipped.md" />
+    </ItemGroup>
+  </Target>
 
   <PropertyGroup>
     <GetTargetPathDependsOn>$(GetTargetPathDependsOn);GetDependencyTargetPaths</GetTargetPathDependsOn>
@@ -60,6 +121,15 @@
         Include="$(PkgMicrosoft_CSharp)\lib\netstandard2.0\*.dll"
         IncludeRuntimeDependency="false" />
     </ItemGroup>
+  </Target>
+
+  <!-- The core runtime is multi-targeted (netstandard2.0;net10.0). The generator itself only references the
+       netstandard2.0 build, so the net10.0 build (which adds IOptimizedEnumLookup) is built explicitly for packing. -->
+  <Target Name="BuildCoreNet10" BeforeTargets="Build;Pack;GenerateNuspec">
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
+      Targets="Build"
+      Properties="TargetFramework=net10.0;Configuration=$(Configuration)" />
   </Target>
 
   <!-- Pack generator DLL into analyzers folder -->
@@ -80,6 +150,16 @@
       Pack="true"
       PackagePath="lib/netstandard2.0"
       Visible="true" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.dll"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.xml"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
     <None
       Include="$(OutputPath)\LayeredCraft.OptimizedEnums.xml"
       Pack="true"

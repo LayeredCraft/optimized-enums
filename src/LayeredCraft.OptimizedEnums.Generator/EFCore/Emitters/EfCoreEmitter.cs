@@ -12,8 +12,11 @@ internal static class EfCoreEmitter
 
     private static string BuildGeneratedCodeAttribute()
     {
+        // The generator name is fixed (not read from the assembly) because all generators now live in one project and the
+        // assembly name differs per build flavor; the emitted attribute must stay identical to previous releases.
+        const string GeneratorName = "LayeredCraft.OptimizedEnums.EFCore.Generator";
         var asm = Assembly.GetExecutingAssembly();
-        return $"""[global::System.CodeDom.Compiler.GeneratedCode("{asm.GetName().Name}", "{asm.GetName().Version}")]""";
+        return $"""[global::System.CodeDom.Compiler.GeneratedCode("{GeneratorName}", "{asm.GetName().Version}")]""";
     }
 
     internal static void GeneratePerEnum(SourceProductionContext context, EfCoreInfo info)
