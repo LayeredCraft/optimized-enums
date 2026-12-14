@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 WORK="$(mktemp -d)"
 FEED="$WORK/feed"; export NUGET_PACKAGES="$WORK/pkgcache"
-VERSION="1.5.0-spike.local"
+VERSION="2.0.0-local"
 RID="${RID:-osx-arm64}"
 mkdir -p "$FEED"
 
@@ -31,10 +31,9 @@ cat > "$WORK/consumers/nuget.config" <<X
 X
 find "$WORK/consumers" -name '*.csproj' -exec sed -i.bak "s/@VERSION@/$VERSION/g" {} \; -exec rm {}.bak \;
 
-for c in app app11 legacy-net8 legacy-net9; do
-  echo "== $c"; (cd "$WORK/consumers/$c" && dotnet build -warnaserror 2>&1 | tail -3 && dotnet run --no-build | tail -3)
+for c in app app11; do
+  echo "== $c"; (cd "$WORK/consumers/$c" && dotnet build -warnaserror 2>&1 | tail -3 && ! dotnet build -warnaserror --no-incremental 2>&1 | grep -E "CS0436|SYSLIB1220" && dotnet run --no-build | tail -3)
 done
-echo "== legacy-ns2 (netstandard2.0 library)"; (cd "$WORK/consumers/legacy-ns2" && dotnet build 2>&1 | tail -3)
 if [[ "${1:-}" == "--aot" ]]; then
   echo "== aot"; (cd "$WORK/consumers/aot" && dotnet publish -c Release -r "$RID" -o "$WORK/aot-out" 2>&1 | tail -3 && "$WORK/aot-out/app" | tail -3)
 fi

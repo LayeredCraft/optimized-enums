@@ -62,6 +62,7 @@
     <Project Path="src/LayeredCraft.OptimizedEnums.SystemTextJson/LayeredCraft.OptimizedEnums.SystemTextJson.csproj" />
     <Project Path="src/LayeredCraft.OptimizedEnums.SystemTextJson.Package/LayeredCraft.OptimizedEnums.SystemTextJson.Package.csproj" />
     <Project Path="src/LayeredCraft.OptimizedEnums.EFCore/LayeredCraft.OptimizedEnums.EFCore.csproj" />
+    <Project Path="src/LayeredCraft.OptimizedEnums.EFCore.Runtime/LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LayeredCraft.OptimizedEnums.Tests/LayeredCraft.OptimizedEnums.Tests.csproj" />

@@ -109,6 +109,7 @@ internal static class GeneratorTestHelpers
             .. Net100.References.All.ToList(),
 #endif
             MetadataReference.CreateFromFile(typeof(OptimizedEnum<,>).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(OptimizedEnumStringValueJsonConverter<>).Assembly.Location),
         ];
 
         var compilation = CSharpCompilation.Create(

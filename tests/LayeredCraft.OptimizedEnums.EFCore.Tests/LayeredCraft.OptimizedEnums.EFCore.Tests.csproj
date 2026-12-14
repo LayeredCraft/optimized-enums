@@ -43,6 +43,8 @@
   <ItemGroup>
     <!-- Core runtime library -->
     <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj" />
+    <!-- The public [OptimizedEnumEfCore] attribute -->
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.EFCore.Runtime\LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj" />
     <!-- Both generators referenced as plain libraries (matching the STJ test pattern).
          Neither runs as an analyzer on this project — the snapshot tests drive them
          in-process via CSharpGeneratorDriver, and the integration tests use

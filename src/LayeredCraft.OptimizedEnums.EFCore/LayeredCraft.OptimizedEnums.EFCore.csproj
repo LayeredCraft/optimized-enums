@@ -21,12 +21,28 @@
       Projects="..\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj"
       Targets="Build"
       Properties="GeneratorFlavor=EFCore;Configuration=$(Configuration)" />
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj"
+      Targets="Build"
+      Properties="Configuration=$(Configuration)"
+      RemoveProperties="TargetFramework;TargetFrameworks" />
   </Target>
   <ItemGroup>
     <None
       Include="..\LayeredCraft.OptimizedEnums.Generator\bin\flavors\EFCore\$(Configuration)\LayeredCraft.OptimizedEnums.EFCore.Generator.dll"
       Pack="true"
       PackagePath="analyzers/dotnet/cs"
+      Visible="false" />
+    <!-- The public [OptimizedEnumEfCore] attribute (not injected as source since 2.0). -->
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.EFCore.Runtime.dll"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.EFCore.Runtime.xml"
+      Pack="true"
+      PackagePath="lib/net10.0"
       Visible="false" />
   </ItemGroup>
 </Project>

@@ -40,7 +40,8 @@
     <!-- Core library + its generator (to produce FromName/FromValue in test compilations) -->
     <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj" />
     <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" AdditionalProperties="GeneratorFlavor=All" />
-    <!-- STJ generator under test -->
+    <!-- The public [OptimizedEnumJsonConverter] attribute lives in the converters assembly; test compilations reference it. -->
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.SystemTextJson\LayeredCraft.OptimizedEnums.SystemTextJson.csproj" />
   </ItemGroup>
 
   <ItemGroup>

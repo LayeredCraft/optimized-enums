@@ -12,9 +12,6 @@ public sealed class OptimizedEnumJsonConverterGenerator : IIncrementalGenerator
     /// <inheritdoc />
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        context.RegisterPostInitializationOutput(static ctx =>
-            ctx.AddSource(AttributeSource.HintName, AttributeSource.Source));
-
         var converterInfos = context.SyntaxProvider
             .ForAttributeWithMetadataName(
                 JsonConverterSyntaxProvider.AttributeMetadataName,

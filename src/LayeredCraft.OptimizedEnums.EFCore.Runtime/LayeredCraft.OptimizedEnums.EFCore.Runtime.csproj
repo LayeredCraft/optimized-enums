@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Public [OptimizedEnumEfCore] attribute. Ships in lib/net10.0 of the LayeredCraft.OptimizedEnums.EFCore package. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <PackageId>LayeredCraft.OptimizedEnums.EFCore.Runtime</PackageId>
+    <AssemblyName>LayeredCraft.OptimizedEnums.EFCore.Runtime</AssemblyName>
+    <RootNamespace>LayeredCraft.OptimizedEnums.EFCore</RootNamespace>
+  </PropertyGroup>
+</Project>
