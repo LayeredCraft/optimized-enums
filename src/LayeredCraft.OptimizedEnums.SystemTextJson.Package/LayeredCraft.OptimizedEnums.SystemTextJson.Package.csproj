@@ -25,7 +25,7 @@
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj"
       Targets="Build"
-      Properties="GeneratorFlavor=SystemTextJson;Configuration=$(Configuration)" />
+      Properties="GeneratorFlavor=SystemTextJson;Configuration=$(Configuration);NoBuild=false" />
     <!-- A clean checkout has not restored this project (it is not in this project's restore graph); restore it first. -->
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums.SystemTextJson\LayeredCraft.OptimizedEnums.SystemTextJson.csproj"
@@ -34,7 +34,7 @@
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums.SystemTextJson\LayeredCraft.OptimizedEnums.SystemTextJson.csproj"
       Targets="Build"
-      Properties="Configuration=$(Configuration)" />
+      Properties="Configuration=$(Configuration);NoBuild=false" />
   </Target>
   <ItemGroup>
     <None
