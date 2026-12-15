@@ -5,7 +5,8 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-WORK="$(mktemp -d)"
+# Physical path: on macOS mktemp returns /var/..., which MSBuild resolves to /private/var/...; NuGet then treats a ProjectReference as a different project and drops it.
+WORK="$(cd "$(mktemp -d)" && pwd -P)"
 FEED="$WORK/feed"; export NUGET_PACKAGES="$WORK/pkgcache"
 VERSION="2.0.0-local"
 mkdir -p "$FEED"
@@ -30,8 +31,8 @@ cat > "$WORK/consumers/nuget.config" <<X
 X
 find "$WORK/consumers" -name '*.csproj' -exec sed -i.bak "s/@VERSION@/$VERSION/g" {} \; -exec rm {}.bak \;
 
-for c in app app11; do
-  echo "== $c"; (cd "$WORK/consumers/$c" && dotnet build -warnaserror 2>&1 | tail -3 && ! dotnet build -warnaserror --no-incremental 2>&1 | grep -E "CS0436|SYSLIB1220" && dotnet run --no-build | tail -3)
+for c in app app11 efcore efcore11 efcore-layered; do
+  echo "== $c"; (cd "$WORK/consumers/$c" && dotnet build -warnaserror 2>&1 | grep -E " error |Error\(s\)|Warning\(s\)" | sort -u | tail -6 && ! dotnet build -warnaserror --no-incremental 2>&1 | grep -E "CS0436|SYSLIB1220" && dotnet run --no-build | tail -3)
 done
 echo "== unsupported-net9 (2.0 supports net10.0+; restore must fail clearly)"
 (cd "$WORK/consumers/unsupported-net9" && out="$(dotnet restore 2>&1 || true)" && grep -q "NU1202" <<<"$out" && echo "NU1202 reported: net9.0 is unsupported")

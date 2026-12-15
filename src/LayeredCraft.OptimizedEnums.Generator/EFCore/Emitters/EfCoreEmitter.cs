@@ -36,6 +36,7 @@ internal static class EfCoreEmitter
             NamespaceLine = namespaceLine,
             ConverterPrefix = converterPrefix,
             ExtensionClassName = extensionClassName,
+            Accessibility = info.IsPublic ? "public" : "internal",
             info.ClassName,
             info.FullyQualifiedClassName,
             info.ValueTypeFullyQualified,

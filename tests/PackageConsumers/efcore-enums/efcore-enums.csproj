@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LayeredCraft.OptimizedEnums" Version="@VERSION@" />
+    <!-- PrivateAssets keeps the EFCore generator out of projects that reference this enum assembly: each assembly with the generator emits its own public ConfigureOptimizedEnums(), and two of them are ambiguous. -->
+    <PackageReference Include="LayeredCraft.OptimizedEnums.EFCore" Version="@VERSION@" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="[10.0.14,11.0.0)" />
+  </ItemGroup>
+</Project>

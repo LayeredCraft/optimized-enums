@@ -32,6 +32,13 @@ public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... 
 
 The generator skips stamping when `[JsonConverter]` is already present, so both attributes may be kept.
 
+## EF Core
+
+- EF Core 8 and 9 are no longer supported; use EF Core 10 or 11 on net10.0/net11.0.
+- `[OptimizedEnumEfCore]` is now a public type in `LayeredCraft.OptimizedEnums.EFCore.Runtime` (packed into the EFCore package) instead of injected source. Namespaces and usage are unchanged.
+- Generated converters and the per-enum extension class are `public` for public enums. Code that relied on them being `internal` keeps working.
+- If your enums and your `DbContext` live in different projects, add `PrivateAssets="all"` to the EFCore package reference in the enum project, otherwise `ConfigureOptimizedEnums()` is ambiguous in the `DbContext` project (see [EF Core](usage/ef-core.md#enums-and-the-dbcontext-in-different-assemblies)). This was already the case in 1.x.
+
 ## Analyzer-only installs
 
 Installing only `LayeredCraft.OptimizedEnums.SystemTextJson` does not run the core generator (the dependency on the core package excludes `Build` and `Analyzers`). Install the core package alongside it where you define enums.

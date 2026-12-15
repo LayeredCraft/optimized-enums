@@ -162,7 +162,22 @@ internal static class EfCoreSyntaxProvider
             ContainingTypeDeclarations: GetContainingTypeDeclarations(classSymbol),
             Storage: storage,
             Diagnostics: diagnostics.ToEquatableArray(),
-            Location: location);
+            Location: location,
+            IsPublic: IsPubliclyAccessible(classSymbol));
+    }
+
+    // Generated converters and helpers are namespace-scoped siblings of the enum, so they may be public only when the
+    // enum (and every containing type) is public; otherwise they stay internal. Compiled models and DbContexts in other
+    // assemblies need public converters for public enums.
+    private static bool IsPubliclyAccessible(INamedTypeSymbol symbol)
+    {
+        for (var current = symbol; current is not null; current = current.ContainingType)
+        {
+            if (current.DeclaredAccessibility != Accessibility.Public)
+                return false;
+        }
+
+        return true;
     }
 
     private static INamedTypeSymbol? FindOptimizedEnumBase(

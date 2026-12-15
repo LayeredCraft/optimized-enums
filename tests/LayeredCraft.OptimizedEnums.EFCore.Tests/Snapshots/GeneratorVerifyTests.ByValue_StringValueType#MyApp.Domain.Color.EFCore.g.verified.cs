@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class ColorValueConverter
+public sealed class ColorValueConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::MyApp.Domain.Color, string>
 {
     public ColorValueConverter()
@@ -28,7 +28,7 @@ internal sealed class ColorValueConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class ColorNameConverter
+public sealed class ColorNameConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::MyApp.Domain.Color, global::System.String>
 {
     public ColorNameConverter()
@@ -43,7 +43,7 @@ internal sealed class ColorNameConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal static class MyApp_Domain_ColorEfCoreExtensions
+public static class MyApp_Domain_ColorEfCoreExtensions
 {
     public static global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::MyApp.Domain.Color> HasColorConversionByValue(
         this global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::MyApp.Domain.Color> builder)

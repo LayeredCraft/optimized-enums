@@ -71,6 +71,7 @@
     <Project Path="tests/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Fixtures/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Fixtures.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Tests/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Tests.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.EFCore.Tests/LayeredCraft.OptimizedEnums.EFCore.Tests.csproj" />
+    <Project Path="tests/LayeredCraft.OptimizedEnums.EFCore.DynamoDb.Tests/LayeredCraft.OptimizedEnums.EFCore.DynamoDb.Tests.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.Benchmarks/LayeredCraft.OptimizedEnums.Benchmarks.csproj" />
   </Folder>
 </Solution>

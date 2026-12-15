@@ -18,7 +18,8 @@ internal sealed record EfCoreInfo(
     EquatableArray<string> ContainingTypeDeclarations,
     EfCoreStorage Storage,
     EquatableArray<DiagnosticInfo> Diagnostics,
-    LocationInfo? Location
+    LocationInfo? Location,
+    bool IsPublic = false
 )
 {
     // Location intentionally excluded from equality — position-only changes should not
@@ -33,10 +34,11 @@ internal sealed record EfCoreInfo(
         && ContainingTypeSimpleNames == other.ContainingTypeSimpleNames
         && ContainingTypeDeclarations == other.ContainingTypeDeclarations
         && Storage == other.Storage
-        && Diagnostics == other.Diagnostics;
+        && Diagnostics == other.Diagnostics
+        && IsPublic == other.IsPublic;
 
     public override int GetHashCode() =>
         HashCode.Combine(
             HashCode.Combine(Namespace, ClassName, FullyQualifiedClassName, ValueTypeFullyQualified),
-            HashCode.Combine(ValueTypeIsReferenceType, ContainingTypeSimpleNames, ContainingTypeDeclarations, Storage, Diagnostics));
+            HashCode.Combine(ValueTypeIsReferenceType, ContainingTypeSimpleNames, ContainingTypeDeclarations, Storage, Diagnostics, IsPublic));
 }

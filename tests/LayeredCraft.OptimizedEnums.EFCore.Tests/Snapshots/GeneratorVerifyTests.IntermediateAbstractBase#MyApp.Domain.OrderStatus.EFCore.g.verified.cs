@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class OrderStatusValueConverter
+public sealed class OrderStatusValueConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::MyApp.Domain.OrderStatus, int>
 {
     public OrderStatusValueConverter()
@@ -28,7 +28,7 @@ internal sealed class OrderStatusValueConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class OrderStatusNameConverter
+public sealed class OrderStatusNameConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::MyApp.Domain.OrderStatus, global::System.String>
 {
     public OrderStatusNameConverter()
@@ -43,7 +43,7 @@ internal sealed class OrderStatusNameConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal static class MyApp_Domain_OrderStatusEfCoreExtensions
+public static class MyApp_Domain_OrderStatusEfCoreExtensions
 {
     public static global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::MyApp.Domain.OrderStatus> HasOrderStatusConversionByValue(
         this global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::MyApp.Domain.OrderStatus> builder)

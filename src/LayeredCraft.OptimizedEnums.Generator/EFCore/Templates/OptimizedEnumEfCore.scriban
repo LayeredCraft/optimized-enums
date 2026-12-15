@@ -12,7 +12,7 @@
 {{ namespace_line }}
 {{ end }}
 {{ generated_code_attribute }}
-internal sealed class {{ converter_prefix }}ValueConverter
+{{ accessibility }} sealed class {{ converter_prefix }}ValueConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<{{ fully_qualified_class_name }}, {{ value_type_fully_qualified }}>
 {
     public {{ converter_prefix }}ValueConverter()
@@ -27,7 +27,7 @@ internal sealed class {{ converter_prefix }}ValueConverter
 }
 
 {{ generated_code_attribute }}
-internal sealed class {{ converter_prefix }}NameConverter
+{{ accessibility }} sealed class {{ converter_prefix }}NameConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<{{ fully_qualified_class_name }}, global::System.String>
 {
     public {{ converter_prefix }}NameConverter()
@@ -42,7 +42,7 @@ internal sealed class {{ converter_prefix }}NameConverter
 }
 
 {{ generated_code_attribute }}
-internal static class {{ extension_class_name }}
+{{ accessibility }} static class {{ extension_class_name }}
 {
     public static global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<{{ fully_qualified_class_name }}> Has{{ class_name }}ConversionByValue(
         this global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<{{ fully_qualified_class_name }}> builder)

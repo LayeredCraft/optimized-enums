@@ -18,7 +18,7 @@ Install the EFCore package. The core `LayeredCraft.OptimizedEnums` package is pu
     <PackageReference Include="LayeredCraft.OptimizedEnums.EFCore" Version="x.x.x" />
     ```
 
-**EF Core version support:** EF Core 8, 9, and 10.
+**EF Core version support:** EF Core 10 and 11 (net10.0 and net11.0). EF Core 8 and 9 require the 1.x packages.
 
 ## Quick Start
 
@@ -167,7 +167,7 @@ builder.HasOrderStatusConversionByValue();
 builder.HasOrderStatusConversionByName();
 ```
 
-The extension class is `internal` and lives in the enum's own namespace, so these methods are naturally scoped to the consuming assembly.
+The extension class takes the enum's accessibility (`public` for a public enum, otherwise `internal`) and lives in the enum's own namespace.
 
 ### 3. Direct Converter
 
@@ -201,7 +201,8 @@ For each opted-in enum, the generator emits a single `.g.cs` file containing:
 
 ```csharp
 // ByValue converter — converts between OrderStatus and int
-internal sealed class OrderStatusValueConverter
+// (public for a public enum, internal otherwise, so a DbContext or an EF Core compiled model in another assembly can use it)
+public sealed class OrderStatusValueConverter
     : ValueConverter<global::MyApp.Domain.OrderStatus, int>
 {
     public OrderStatusValueConverter()
@@ -268,6 +269,17 @@ namespace LayeredCraft.OptimizedEnums.EFCore
 ```
 
 The conventions file is always emitted, even when no enums are opted in, so `builder.ConfigureOptimizedEnums()` compiles before any annotation is added.
+
+### Enums and the DbContext in different assemblies
+
+Every assembly that runs the EF Core generator emits its own public `ConfigureOptimizedEnums()` extension. If the project that holds your `DbContext` also receives the generator (it flows transitively from the enum project's package reference), a call to `builder.ConfigureOptimizedEnums()` is **ambiguous** (CS0121). Keep the generator private to the assembly that declares the enums:
+
+```xml
+<!-- in the enum (Domain) project -->
+<PackageReference Include="LayeredCraft.OptimizedEnums.EFCore" Version="x.x.x" PrivateAssets="all" />
+```
+
+The `DbContext` project then calls the Domain assembly's `ConfigureOptimizedEnums()`. The generated converters are public for public enums, so they can be used from other assemblies, including by EF Core compiled models (`dotnet ef dbcontext optimize`). Enums declared in more than one assembly feeding the same `DbContext` are not supported by the convention hook; configure those with the per-property extension methods instead.
 
 ## Nullable Properties
 
