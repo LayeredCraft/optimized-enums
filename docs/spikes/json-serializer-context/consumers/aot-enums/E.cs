@@ -20,7 +20,7 @@ public static class Probe
 {
     public static bool GeneratedByValueRoundTrip()
     {
-        var c = new GenRankValueJsonConverter();
+        var c = new OptimizedEnumInt32ValueJsonConverter<GenRank>();
         var r = new System.Text.Json.Utf8JsonReader("1"u8); r.Read();
         var ok = c.Read(ref r, typeof(GenRank), new System.Text.Json.JsonSerializerOptions()) == GenRank.One;
         var r2 = new System.Text.Json.Utf8JsonReader("\"1\""u8); r2.Read();

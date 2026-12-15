@@ -109,7 +109,9 @@
   <PropertyGroup>
     <GetTargetPathDependsOn>$(GetTargetPathDependsOn);GetDependencyTargetPaths</GetTargetPathDependsOn>
   </PropertyGroup>
-  <Target Name="GetDependencyTargetPaths">
+  <!-- Only the in-process generator tests (flavor All) load the generator as an assembly and need Microsoft.CSharp beside it.
+       Exposing it to every referencing project made the net10.0 packaging projects report MSB3243. -->
+  <Target Name="GetDependencyTargetPaths" Condition="'$(GeneratorFlavor)' == 'All'">
     <ItemGroup>
       <TargetPathWithTargetPlatformMoniker
         Include="$(PkgMicrosoft_CSharp)\lib\netstandard2.0\*.dll"

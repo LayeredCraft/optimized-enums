@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Packaging project only: the EF Core source generator is the EFCore flavor of LayeredCraft.OptimizedEnums.Generator. -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IsPackable>true</IsPackable>
@@ -24,8 +24,7 @@
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj"
       Targets="Build"
-      Properties="Configuration=$(Configuration)"
-      RemoveProperties="TargetFramework;TargetFrameworks" />
+      Properties="Configuration=$(Configuration)" />
   </Target>
   <ItemGroup>
     <None
