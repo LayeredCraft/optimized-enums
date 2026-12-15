@@ -187,4 +187,47 @@ public class StampedConverterContextAnalyzerTests
         messages.Should().HaveCount(2);
         messages.Should().OnlyContain(m => !m.Contains("?"));
     }
+
+    [Fact]
+    public async Task Does_not_warn_for_public_field_when_fields_are_not_included()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class FieldHolder { public Color Color = Color.Red; }
+
+            [JsonSerializable(typeof(FieldHolder))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Warns_for_public_field_with_JsonInclude()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class FieldHolder { [JsonInclude] public Color Color = Color.Red; }
+
+            [JsonSerializable(typeof(FieldHolder))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Warns_for_public_field_when_context_sets_IncludeFields()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class FieldHolder { public Color Color = Color.Red; }
+
+            [JsonSourceGenerationOptions(IncludeFields = true)]
+            [JsonSerializable(typeof(FieldHolder))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle();
+    }
 }

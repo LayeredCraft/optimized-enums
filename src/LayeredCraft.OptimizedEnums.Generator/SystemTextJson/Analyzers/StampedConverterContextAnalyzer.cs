@@ -51,6 +51,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         var registered = GetRegisteredConverters(contextType, symbols);
         var visited = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
         var reported = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
+        var includeFields = HasIncludeFields(contextType, symbols);
 
         foreach (var attribute in contextType.GetAttributes())
         {
@@ -61,7 +62,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
             var location = attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation()
                 ?? contextType.Locations.FirstOrDefault();
-            Visit(root, contextType, location, registered, visited, reported, symbols, context);
+            Visit(root, contextType, location, registered, visited, reported, includeFields, symbols, context);
         }
     }
 
@@ -72,6 +73,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         HashSet<INamedTypeSymbol> registered,
         HashSet<ITypeSymbol> visited,
         HashSet<ITypeSymbol> reported,
+        bool includeFields,
         Symbols symbols,
         SymbolAnalysisContext context)
     {
@@ -79,7 +81,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
         if (type is IArrayTypeSymbol array)
         {
-            Visit(array.ElementType, contextType, location, registered, visited, reported, symbols, context);
+            Visit(array.ElementType, contextType, location, registered, visited, reported, includeFields, symbols, context);
             return;
         }
 
@@ -93,7 +95,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
         // Generic arguments cover collections, dictionaries and Nullable<T>.
         foreach (var argument in named.TypeArguments)
-            Visit(argument, contextType, location, registered, visited, reported, symbols, context);
+            Visit(argument, contextType, location, registered, visited, reported, includeFields, symbols, context);
 
         if (!SymbolEqualityComparer.Default.Equals(named.ContainingAssembly, symbols.Compilation.Assembly))
             return;
@@ -129,6 +131,10 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
                 if (IsAlwaysIgnored(member, symbols))
                     continue;
 
+                // Public fields are not part of the contract unless [JsonInclude] or IncludeFields = true.
+                if (member is IFieldSymbol && !includeFields && !HasJsonInclude(member, symbols))
+                    continue;
+
                 var memberType = member switch
                 {
                     IPropertySymbol property => property.Type,
@@ -137,7 +143,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
                 };
 
                 if (memberType is not null)
-                    Visit(memberType, contextType, location, registered, visited, reported, symbols, context);
+                    Visit(memberType, contextType, location, registered, visited, reported, includeFields, symbols, context);
             }
         }
     }
@@ -159,6 +165,15 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
         return false;
     }
+
+    private static bool HasJsonInclude(ISymbol member, Symbols symbols) =>
+        symbols.JsonInclude is not null
+        && member.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, symbols.JsonInclude));
+
+    private static bool HasIncludeFields(INamedTypeSymbol contextType, Symbols symbols) =>
+        contextType.GetAttributes().Any(a =>
+            SymbolEqualityComparer.Default.Equals(a.AttributeClass, symbols.SourceGenOptions)
+            && a.NamedArguments.Any(n => n.Key == "IncludeFields" && n.Value.Value is true));
 
     private static bool HasStampedConverterAttribute(INamedTypeSymbol type, Symbols symbols) =>
         type.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, symbols.EnumAttribute));
@@ -254,6 +269,8 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         }
 
         internal INamedTypeSymbol? JsonIgnore { get; }
+        internal INamedTypeSymbol? JsonInclude =>
+            Compilation.GetTypeByMetadataName("System.Text.Json.Serialization.JsonIncludeAttribute");
 
         internal Compilation Compilation { get; }
         internal INamedTypeSymbol Context { get; }
