@@ -12,7 +12,8 @@ internal sealed record JsonConverterInfo(
     OptimizedEnumJsonConverterType ConverterType,
     EquatableArray<DiagnosticInfo> Diagnostics,
     LocationInfo? Location,
-    bool HasExplicitJsonConverter = false
+    bool HasExplicitJsonConverter = false,
+    bool IsPubliclyAccessible = true
 )
 {
     // Location intentionally excluded from equality — position-only changes should not
@@ -27,7 +28,8 @@ internal sealed record JsonConverterInfo(
         && ContainingTypeNames == other.ContainingTypeNames
         && ConverterType == other.ConverterType
         && Diagnostics == other.Diagnostics
-        && HasExplicitJsonConverter == other.HasExplicitJsonConverter;
+        && HasExplicitJsonConverter == other.HasExplicitJsonConverter
+        && IsPubliclyAccessible == other.IsPubliclyAccessible;
 
     public override int GetHashCode()
     {
@@ -41,6 +43,7 @@ internal sealed record JsonConverterInfo(
         hash.Add(ConverterType);
         hash.Add(Diagnostics);
         hash.Add(HasExplicitJsonConverter);
+        hash.Add(IsPubliclyAccessible);
         return hash.ToHashCode();
     }
 }

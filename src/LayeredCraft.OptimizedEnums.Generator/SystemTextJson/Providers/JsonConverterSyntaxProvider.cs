@@ -137,7 +137,20 @@ internal static class JsonConverterSyntaxProvider
             ConverterType: converterType,
             Diagnostics: diagnostics.ToEquatableArray(),
             Location: location,
-            HasExplicitJsonConverter: hasExplicitJsonConverter);
+            HasExplicitJsonConverter: hasExplicitJsonConverter,
+            IsPubliclyAccessible: IsPubliclyAccessible(classSymbol));
+    }
+
+    // The fallback converter is a sibling type, so it must not be more accessible than the enum (CS0060).
+    private static bool IsPubliclyAccessible(INamedTypeSymbol symbol)
+    {
+        for (var current = symbol; current is not null; current = current.ContainingType)
+        {
+            if (current.DeclaredAccessibility != Accessibility.Public)
+                return false;
+        }
+
+        return true;
     }
 
     private static INamedTypeSymbol? FindOptimizedEnumBase(

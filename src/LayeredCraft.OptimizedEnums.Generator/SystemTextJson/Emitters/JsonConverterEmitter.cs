@@ -53,6 +53,7 @@ internal static class JsonConverterEmitter
             ValueKind = valueKind,
             IsByName = isByName,
             SharedConverter = sharedConverter,
+            Accessibility = info.IsPubliclyAccessible ? "public" : "internal",
             Preamble = BuildPreamble(info),
             Suffix = BuildSuffix(info),
         };

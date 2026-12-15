@@ -14,7 +14,7 @@
 partial class {{ class_name }} { }
 {{ if !shared_converter }}
 {{ generated_code_attribute }}
-public sealed class {{ converter_class_name }}
+{{ accessibility }} sealed class {{ converter_class_name }}
     : global::System.Text.Json.Serialization.JsonConverter<{{ fully_qualified_class_name }}>
 {
 {{ if is_by_name }}

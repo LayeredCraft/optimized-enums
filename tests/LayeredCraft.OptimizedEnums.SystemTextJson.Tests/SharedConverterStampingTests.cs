@@ -76,4 +76,31 @@ public class SharedConverterStampingTests
         var (_, diagnostics) = Run(Source("int", "ByValue"));
         diagnostics.Should().NotContain(d => d.Id == "OE2004");
     }
+
+    [Theory]
+    [InlineData("internal sealed")]
+    [InlineData("public sealed")]
+    public void Fallback_converter_accessibility_never_exceeds_the_enum(string modifiers)
+    {
+        var source = $$"""
+            using LayeredCraft.OptimizedEnums;
+            using LayeredCraft.OptimizedEnums.SystemTextJson;
+
+            namespace MyApp.Domain;
+
+            [OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]
+            {{modifiers}} partial class Thing : OptimizedEnum<Thing, decimal>
+            {
+                public static readonly Thing A = new(1m, nameof(A));
+                private Thing(decimal value, string name) : base(value, name) { }
+            }
+            """;
+        var (driver, compilation) = GeneratorTestHelpers.GenerateFromSource(
+            new VerifyTestOptions { SourceCode = source }, TestContext.Current.CancellationToken);
+        driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+
+        output.GetDiagnostics(TestContext.Current.CancellationToken)
+            .Where(d => d.Severity == DiagnosticSeverity.Error)
+            .Should().BeEmpty();
+    }
 }
