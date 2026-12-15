@@ -9,4 +9,5 @@
  OE2002  | OptimizedEnums.SystemTextJson   | Error    | DiagnosticDescriptors
  OE2003  | OptimizedEnums.SystemTextJson   | Error    | DiagnosticDescriptors
  OE2004  | OptimizedEnums.SystemTextJson   | Warning  | DiagnosticDescriptors
+ OE2005  | OptimizedEnums.SystemTextJson   | Warning  | DiagnosticDescriptors
  OE9002  | OptimizedEnums.SystemTextJson   | Error    | DiagnosticDescriptors

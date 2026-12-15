@@ -38,6 +38,14 @@ internal static class DiagnosticDescriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
+    internal static readonly DiagnosticDescriptor ContextNeedsExplicitConverter = new(
+        "OE2005",
+        "OptimizedEnum in a JsonSerializerContext needs an explicit JsonConverter",
+        "The OptimizedEnum '{0}' is reachable from the JsonSerializerContext '{1}' in the same project, which cannot see a generator-stamped converter; add {2} to '{0}'",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
     internal static readonly DiagnosticDescriptor GeneratorInternalError = new(
         "OE9002",
         "OptimizedEnums SystemTextJson generator internal error",

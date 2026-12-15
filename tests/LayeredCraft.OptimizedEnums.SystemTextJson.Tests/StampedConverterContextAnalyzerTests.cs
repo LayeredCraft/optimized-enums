@@ -1,0 +1,146 @@
+using LayeredCraft.OptimizedEnums.SystemTextJson.Generator.Analyzers;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+namespace LayeredCraft.OptimizedEnums.SystemTextJson.Tests;
+
+public class StampedConverterContextAnalyzerTests
+{
+    private const string Enum = """
+        using LayeredCraft.OptimizedEnums;
+        using LayeredCraft.OptimizedEnums.SystemTextJson;
+        using System.Text.Json.Serialization;
+
+        namespace MyApp;
+
+        [OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]
+        public sealed partial class Color : OptimizedEnum<Color, int>
+        {
+            public static readonly Color Red = new(1, nameof(Red));
+            private Color(int value, string name) : base(value, name) { }
+        }
+
+        [OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByName)]
+        public sealed partial class Shape : OptimizedEnum<Shape, int>
+        {
+            public static readonly Shape Round = new(1, nameof(Round));
+            private Shape(int value, string name) : base(value, name) { }
+        }
+
+        public sealed class Paint { public Color Color { get; set; } = Color.Red; }
+        public sealed class Other { public Shape Shape { get; set; } = Shape.Round; }
+        """;
+
+    private static async Task<IReadOnlyList<Diagnostic>> Analyze(string source)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (driver, compilation) = GeneratorTestHelpers.GenerateFromSource(
+            new VerifyTestOptions { SourceCode = source }, ct);
+        driver.RunGeneratorsAndUpdateCompilation(compilation, out var withGenerated, out _, ct);
+        var result = await withGenerated
+            .WithAnalyzers([new StampedConverterContextAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(ct);
+        return result.Where(d => d.Id == "OE2005").ToList();
+    }
+
+    [Fact]
+    public async Task Warns_for_enum_reachable_through_property_of_serializable_type()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        var d = diagnostics.Should().ContainSingle().Subject;
+        d.Severity.Should().Be(DiagnosticSeverity.Warning);
+        var message = d.GetMessage();
+        message.Should().Contain("Color").And.Contain("AppContext")
+            .And.Contain("OptimizedEnumInt32ValueJsonConverter<Color>");
+    }
+
+    [Fact]
+    public async Task Warns_for_enum_serialized_directly_and_names_the_name_converter()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            [JsonSerializable(typeof(Shape))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle().Which.GetMessage()
+            .Should().Contain("OptimizedEnumNameJsonConverter<Shape, int>");
+    }
+
+    [Fact]
+    public async Task Warns_for_enum_inside_collection()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            [JsonSerializable(typeof(List<Color>))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Color");
+    }
+
+    [Fact]
+    public async Task Does_not_warn_for_enum_unrelated_to_the_context()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().NotContain(d => d.GetMessage().Contains("'Shape'"));
+    }
+
+    [Fact]
+    public async Task Does_not_warn_without_a_serializer_context()
+    {
+        (await Analyze(Enum)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Does_not_warn_when_enum_has_explicit_JsonConverter()
+    {
+        var source = (Enum + """
+
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """).Replace(
+                "[OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]",
+                "[JsonConverter(typeof(OptimizedEnumInt32ValueJsonConverter<Color>))]\n[OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]");
+
+        (await Analyze(source)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Does_not_warn_when_context_registers_the_converter_in_options()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            [JsonSourceGenerationOptions(Converters = [typeof(OptimizedEnumInt32ValueJsonConverter<Color>)])]
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Does_not_warn_when_member_has_explicit_JsonConverter()
+    {
+        var source = (Enum + """
+
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """).Replace(
+                "public sealed class Paint { public Color",
+                "public sealed class Paint { [JsonConverter(typeof(OptimizedEnumInt32ValueJsonConverter<Color>))] public Color");
+
+        (await Analyze(source)).Should().BeEmpty();
+    }
+}
