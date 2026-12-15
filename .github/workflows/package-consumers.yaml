@@ -1,0 +1,35 @@
+name: Package consumers
+
+# Packs the three packages from the checkout into a throwaway local feed and builds/runs consumer projects against them
+# (no project references): net10.0 and net11.0, same-assembly and cross-assembly JsonSerializerContext, plain
+# JsonSerializer, strict reads, zero CS0436/SYSLIB1220, OE2005 on stamped-only contexts, unsupported net9.0 restore
+# failure, and a NativeAOT publish with reflection disabled.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: package-consumers-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  consumers:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Run package consumers (including NativeAOT)
+        run: bash tests/PackageConsumers/run-consumers.sh --aot

@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Packs the three packages from the current checkout into a throwaway local feed, then builds and runs every consumer
+# Repeatable package-consumer check (CI: .github/workflows/package-consumers.yaml). Packs the three packages from the current checkout into a throwaway local feed, then builds and runs every consumer
 # project in ./consumers against those packages (no project references). Nothing is pushed or published.
 # Usage: run-consumers.sh [--aot]    (--aot also runs a NativeAOT publish and executes the native binary; macOS arm64 shown)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(cd "$HERE/../../.." && pwd)"
+REPO="$(cd "$HERE/../.." && pwd)"
 WORK="$(mktemp -d)"
 FEED="$WORK/feed"; export NUGET_PACKAGES="$WORK/pkgcache"
 VERSION="2.0.0-local"
-RID="${RID:-osx-arm64}"
+RID="${RID:-$(dotnet --info | sed -n 's/^ *RID: *//p' | head -1)}"
 mkdir -p "$FEED"
 
 for p in Generator SystemTextJson.Package EFCore; do
   dotnet pack "$REPO/src/LayeredCraft.OptimizedEnums.$p" -c Release -p:Version=$VERSION -o "$FEED" >/dev/null
 done
 
-cp -R "$HERE/consumers" "$WORK/consumers"
+mkdir -p "$WORK/consumers"; cp -R "$HERE"/. "$WORK/consumers/"; rm -f "$WORK/consumers/run-consumers.sh"
 cat > "$WORK/consumers/nuget.config" <<X
 <configuration>
   <packageSources>
@@ -34,6 +34,8 @@ find "$WORK/consumers" -name '*.csproj' -exec sed -i.bak "s/@VERSION@/$VERSION/g
 for c in app app11; do
   echo "== $c"; (cd "$WORK/consumers/$c" && dotnet build -warnaserror 2>&1 | tail -3 && ! dotnet build -warnaserror --no-incremental 2>&1 | grep -E "CS0436|SYSLIB1220" && dotnet run --no-build | tail -3)
 done
+echo "== unsupported-net9 (2.0 supports net10.0+; restore must fail clearly)"
+(cd "$WORK/consumers/unsupported-net9" && out="$(dotnet restore 2>&1 || true)" && grep -q "NU1202" <<<"$out" && echo "NU1202 reported: net9.0 is unsupported")
 echo "== same-assembly-explicit (explicit [JsonConverter]: no OE2005, works)"
 (cd "$WORK/consumers/same-assembly-explicit" && dotnet build -warnaserror 2>&1 | tail -3 && dotnet run --no-build | tail -3)
 echo "== gate-same-assembly-stamp (stamped only: OE2005 must warn, runtime must fail)"
