@@ -117,6 +117,10 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        // A type with its own [JsonConverter] owns its contract; its members are never walked by the context.
+        if (named.GetAttributes().Any(x => SymbolEqualityComparer.Default.Equals(x.AttributeClass, symbols.JsonConverter)))
+            return;
+
         for (var current = named; current is not null && SymbolEqualityComparer.Default.Equals(current.ContainingAssembly, symbols.Compilation.Assembly); current = current.BaseType)
         {
             foreach (var member in current.GetMembers())

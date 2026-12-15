@@ -230,4 +230,25 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().ContainSingle();
     }
+
+    [Fact]
+    public async Task Does_not_traverse_type_with_its_own_JsonConverter()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            [JsonConverter(typeof(DtoConverter))]
+            public sealed class CustomDto { public Color Color { get; set; } = Color.Red; }
+
+            public sealed class DtoConverter : JsonConverter<CustomDto>
+            {
+                public override CustomDto Read(ref System.Text.Json.Utf8JsonReader reader, System.Type t, System.Text.Json.JsonSerializerOptions o) => new();
+                public override void Write(System.Text.Json.Utf8JsonWriter w, CustomDto v, System.Text.Json.JsonSerializerOptions o) { }
+            }
+
+            [JsonSerializable(typeof(CustomDto))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
 }
