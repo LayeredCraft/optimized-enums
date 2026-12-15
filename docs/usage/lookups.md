@@ -115,3 +115,16 @@ Every enum member also inherits from the base class:
 | `Equals(TEnum?)` | `bool` | Value equality |
 | `CompareTo(TEnum?)` | `int` | Comparison via `TValue.CompareTo` |
 | `==` / `!=` | `bool` | Operator overloads |
+
+## Generic lookups: `IOptimizedEnumLookup<TSelf, TValue>`
+
+Every generated enum implements `IOptimizedEnumLookup<TSelf, TValue>`, which exposes the generated `TryFromValue` and `TryFromName` as static abstract members. Generic code can use the reflection-free lookups without knowing the concrete type:
+
+```csharp
+static T? Parse<T, TValue>(TValue value)
+    where T : class, IOptimizedEnumLookup<T, TValue>
+    where TValue : notnull
+    => T.TryFromValue(value, out var result) ? result : null;
+```
+
+The shared System.Text.Json converters are built on this interface.

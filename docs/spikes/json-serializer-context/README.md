@@ -8,10 +8,12 @@ Everything here is evidence for a go/no-go on the full implementation. Nothing i
 | [01-design-proposal.md](01-design-proposal.md) | The original design proposal, preserved verbatim, including experiments E0 to E5 and the maintainer decisions it asked for. |
 | [02-spike-report.md](02-spike-report.md) | Owner decisions, the consolidation decision, what was built, packaging and consumer results, parity, risks, proposed API and versioning, remaining decisions. |
 | [03-implementation-plan-2.0.md](03-implementation-plan-2.0.md) | **2.0.0 implementation plan** (supersedes the 1.5.0 framing): structure, CS0436 fix, breaking changes, phases, CI, warnings, release criteria, open decisions. Awaiting owner approval. |
-| [run-consumers.sh](run-consumers.sh) | Reproduces every consumer result: packs the three packages from this checkout into a throwaway feed and builds/runs `consumers/` against them (`--aot` adds a NativeAOT publish). |
-| [consumers/](consumers) | The package-consumer projects (no project references). `@VERSION@` is substituted by the script. |
+| `tests/PackageConsumers/run-consumers.sh` (moved out of the spike in P4) | Reproduces every consumer result: packs the three packages from this checkout into a throwaway feed and builds/runs `consumers/` against them (`--aot` adds a NativeAOT publish). |
+| `tests/PackageConsumers/` | The package-consumer projects (no project references). `@VERSION@` is substituted by the script. |
 
 ## Resume point
+
+**UPDATE 2026-12-15: owner approved Option A; P2 (OE2004/OE2005), P3 (packaging, 2.0.0), P4 (CI, consumers) and P5 (docs) done locally; P6 release-readiness review is the next gate. Nothing pushed.** The notes below are history.
 
 **UPDATE 2026-12-14 (later): P0 (`66be06e`) and P1 (`57b8f84`) done and closed. P2 gate FAILED: STOPPED for owner decision.** A same-assembly `JsonSerializerContext` does not see a converter stamped by our generator (evidence: `consumers/gate-same-assembly-stamp`). Owner must choose the explicit-attribute alternative before P2 proceeds (options recorded in Beads `oe-o53.3` notes). Context is safe to clear. Docker/Colima was flaky: `RelationalTests` (Testcontainers Postgres) hung; run `dotnet test --solution LayeredCraft.OptimizedEnums.slnx -- --filter-not-class "*RelationalTests"` if Docker misbehaves.
 

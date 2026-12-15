@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- .NET 8.0, .NET 9.0, or .NET 10.0 (or any target that supports `netstandard2.0` for the runtime)
+- .NET 10.0 or .NET 11.0 (2.0+). Use 1.x for .NET 8, .NET 9 or `netstandard2.0`.
 - C# 9.0 or later (for `partial` class support)
 
 ## NuGet Package
