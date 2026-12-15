@@ -149,6 +149,10 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
                 if (member is IFieldSymbol && !includeFields && !HasJsonInclude(member, symbols))
                     continue;
 
+                // Indexers are never part of the JSON contract.
+                if (member is IPropertySymbol { IsIndexer: true })
+                    continue;
+
                 var memberType = member switch
                 {
                     IPropertySymbol property => property.Type,
@@ -180,12 +184,9 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    // A registered converter covers the enum if it is a shared generic converter over it, or derives from JsonConverter<enum>.
+    // A registered converter covers a type only if it derives from JsonConverter<type> (shared converters do, too).
     private static bool ConvertsType(INamedTypeSymbol converter, INamedTypeSymbol type, Symbols symbols)
     {
-        if (converter.TypeArguments.Any(a => SymbolEqualityComparer.Default.Equals(a, type)))
-            return true;
-
         for (var current = converter.BaseType; current is not null; current = current.BaseType)
         {
             if (symbols.JsonConverterOfT is not null

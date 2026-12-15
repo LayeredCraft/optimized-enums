@@ -350,4 +350,37 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Does_not_warn_for_indexer()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Indexed { public Color this[int index] => Color.Red; }
+
+            [JsonSerializable(typeof(Indexed))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Warns_when_registered_converter_only_mentions_the_enum_as_a_generic_argument_of_another_type()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class ListConverter<T> : JsonConverter<System.Collections.Generic.List<T>>
+            {
+                public override System.Collections.Generic.List<T> Read(ref System.Text.Json.Utf8JsonReader reader, System.Type t, System.Text.Json.JsonSerializerOptions o) => new();
+                public override void Write(System.Text.Json.Utf8JsonWriter w, System.Collections.Generic.List<T> v, System.Text.Json.JsonSerializerOptions o) { }
+            }
+
+            [JsonSourceGenerationOptions(Converters = [typeof(ListConverter<Color>)])]
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Color");
+    }
 }
