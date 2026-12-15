@@ -144,6 +144,8 @@ public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... 
 
 **Fix:** Add the named `[JsonConverter(typeof(...))]` to the enum (or to the member, or register it in `[JsonSourceGenerationOptions(Converters = ...)]`). No warning is reported for unrelated enums or already-registered ones.
 
+**Intentionally limited coverage:** OE2005 reports only relationships it can establish reliably: the serializable root type, public instance properties (and public fields that are `[JsonInclude]` or covered by `IncludeFields = true`), arrays, `Nullable<T>`, and the element types of collections and dictionaries. It does not try to reproduce the full System.Text.Json contract rules. It stays silent for members with `[JsonIgnore]`, indexers, types with their own or a context-registered converter, and the extra members of collection types. Uncertain shapes (for example a registered `KeyValuePair` converter combined with a dictionary) are not diagnosed, so the absence of OE2005 does not prove a context is correct. Always register an explicit `[JsonConverter]` on enums used by a same-assembly context.
+
 ## EFCore Diagnostics
 
 The `LayeredCraft.OptimizedEnums.EFCore` generator emits diagnostics with the `OE3xxx` prefix.

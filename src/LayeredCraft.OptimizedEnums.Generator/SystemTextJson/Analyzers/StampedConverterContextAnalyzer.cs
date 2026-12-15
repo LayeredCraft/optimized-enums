@@ -104,8 +104,17 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
         // Only Nullable<T> and collection/dictionary element types are part of the contract; any other generic type is
         // walked through its members (which already carry the substituted type arguments).
+        var hasElements = false;
         foreach (var element in GetElementTypes(named))
+        {
+            hasElements = true;
             Visit(element, contextType, location, registered, visited, reported, includeFields, symbols, context);
+        }
+
+        // Deliberately conservative: a collection's other members are not part of its contract, and any enumerable type is
+        // left alone rather than guessing at System.Text.Json's contract rules.
+        if (hasElements || named.AllInterfaces.Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable))
+            return;
 
         if (!SymbolEqualityComparer.Default.Equals(named.ContainingAssembly, symbols.Compilation.Assembly))
             return;

@@ -430,4 +430,38 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Does_not_walk_members_of_a_collection_type()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Numbers : System.Collections.Generic.List<int> { public Color Color { get; set; } = Color.Red; }
+
+            [JsonSerializable(typeof(Numbers))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Stays_silent_for_dictionary_when_a_key_value_pair_converter_is_registered()
+    {
+        // Intentionally conservative: the interaction between a pair converter and the dictionary contract is not modelled.
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class PairConverter : JsonConverter<System.Collections.Generic.KeyValuePair<string, Color>>
+            {
+                public override System.Collections.Generic.KeyValuePair<string, Color> Read(ref System.Text.Json.Utf8JsonReader reader, System.Type t, System.Text.Json.JsonSerializerOptions o) => default;
+                public override void Write(System.Text.Json.Utf8JsonWriter w, System.Collections.Generic.KeyValuePair<string, Color> v, System.Text.Json.JsonSerializerOptions o) { }
+            }
+
+            [JsonSourceGenerationOptions(Converters = [typeof(PairConverter)])]
+            [JsonSerializable(typeof(System.Collections.Generic.Dictionary<string, Color>))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
 }
