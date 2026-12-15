@@ -102,14 +102,10 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
             && named.GetAttributes().Any(x => SymbolEqualityComparer.Default.Equals(x.AttributeClass, symbols.JsonConverter)))
             return;
 
-        // Type arguments are part of the contract only for Nullable<T>, collections and dictionaries. Any other generic
-        // type is walked through its members (which already carry the substituted type arguments).
-        if (named.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
-            || named.AllInterfaces.Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable))
-        {
-            foreach (var argument in named.TypeArguments)
-                Visit(argument, contextType, location, registered, visited, reported, includeFields, symbols, context);
-        }
+        // Only Nullable<T> and collection/dictionary element types are part of the contract; any other generic type is
+        // walked through its members (which already carry the substituted type arguments).
+        foreach (var element in GetElementTypes(named))
+            Visit(element, contextType, location, registered, visited, reported, includeFields, symbols, context);
 
         if (!SymbolEqualityComparer.Default.Equals(named.ContainingAssembly, symbols.Compilation.Assembly))
             return;
@@ -182,6 +178,34 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
+    }
+
+    private static IEnumerable<ITypeSymbol> GetElementTypes(INamedTypeSymbol type)
+    {
+        if (type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+        {
+            foreach (var argument in type.TypeArguments)
+                yield return argument;
+
+            yield break;
+        }
+
+        foreach (var implemented in type.AllInterfaces)
+        {
+            if (implemented.OriginalDefinition.SpecialType != SpecialType.System_Collections_Generic_IEnumerable_T)
+                continue;
+
+            var element = implemented.TypeArguments[0];
+            if (element is INamedTypeSymbol { Name: "KeyValuePair", TypeArguments.Length: 2 } pair)
+            {
+                yield return pair.TypeArguments[0];
+                yield return pair.TypeArguments[1];
+            }
+            else
+            {
+                yield return element;
+            }
+        }
     }
 
     // A registered converter covers a type only if it derives from JsonConverter<type> (shared converters do, too).

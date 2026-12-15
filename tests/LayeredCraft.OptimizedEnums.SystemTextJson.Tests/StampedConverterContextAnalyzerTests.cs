@@ -383,4 +383,18 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Color");
     }
+
+    [Fact]
+    public async Task Warns_for_element_of_non_generic_collection_type()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Colors : System.Collections.Generic.List<Color> { }
+
+            [JsonSerializable(typeof(Colors))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Color");
+    }
 }
