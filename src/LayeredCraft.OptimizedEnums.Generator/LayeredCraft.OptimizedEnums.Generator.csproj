@@ -122,6 +122,11 @@
   <!-- The generator finds the runtime types by metadata name only, so it does not reference the net10.0 runtime assembly
        (a netstandard2.0 analyzer cannot). The runtime is built here only so it can be packed into lib/net10.0. -->
   <Target Name="BuildCoreRuntime" BeforeTargets="Build;Pack;GenerateNuspec" Condition="'$(GeneratorFlavor)' == 'Core'">
+    <!-- A clean checkout has not restored this project (it is not in this project's restore graph); restore it first. -->
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
+      Targets="Restore"
+      Properties="Configuration=$(Configuration);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
       Targets="Build"
