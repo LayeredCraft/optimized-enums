@@ -122,6 +122,10 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        // A converter registered on the context for this type owns its contract too.
+        if (registered.Any(r => ConvertsType(r, named, symbols)))
+            return;
+
         // A type with its own [JsonConverter] owns its contract; its members are never walked by the context.
         if (named.GetAttributes().Any(x => SymbolEqualityComparer.Default.Equals(x.AttributeClass, symbols.JsonConverter)))
             return;

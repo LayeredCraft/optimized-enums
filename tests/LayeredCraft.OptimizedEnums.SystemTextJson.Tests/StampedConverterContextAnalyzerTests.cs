@@ -312,4 +312,23 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Does_not_traverse_dto_covered_by_a_converter_registered_on_the_context()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class PaintConverter : JsonConverter<Paint>
+            {
+                public override Paint Read(ref System.Text.Json.Utf8JsonReader reader, System.Type t, System.Text.Json.JsonSerializerOptions o) => new();
+                public override void Write(System.Text.Json.Utf8JsonWriter w, Paint v, System.Text.Json.JsonSerializerOptions o) { }
+            }
+
+            [JsonSourceGenerationOptions(Converters = [typeof(PaintConverter)])]
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
 }
