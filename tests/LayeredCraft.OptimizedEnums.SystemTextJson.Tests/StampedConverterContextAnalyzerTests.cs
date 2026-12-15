@@ -397,4 +397,37 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Color");
     }
+
+    [Fact]
+    public async Task Warns_for_enum_in_IEnumerable_interface_type()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Holder { public System.Collections.Generic.IEnumerable<Color> Colors { get; set; } = []; }
+
+            [JsonSerializable(typeof(Holder))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Color");
+    }
+
+    [Fact]
+    public async Task Does_not_traverse_key_value_pair_covered_by_a_registered_converter()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class PairConverter : JsonConverter<System.Collections.Generic.KeyValuePair<string, Color>>
+            {
+                public override System.Collections.Generic.KeyValuePair<string, Color> Read(ref System.Text.Json.Utf8JsonReader reader, System.Type t, System.Text.Json.JsonSerializerOptions o) => default;
+                public override void Write(System.Text.Json.Utf8JsonWriter w, System.Collections.Generic.KeyValuePair<string, Color> v, System.Text.Json.JsonSerializerOptions o) { }
+            }
+
+            [JsonSourceGenerationOptions(Converters = [typeof(PairConverter)])]
+            [JsonSerializable(typeof(System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, Color>>))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
 }

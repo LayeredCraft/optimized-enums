@@ -180,9 +180,12 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
+    // Nullable<T> and KeyValuePair<,> contribute their type arguments; collections and dictionaries contribute their IEnumerable<T>
+    // element type (a dictionary's element is a KeyValuePair, which is then visited like any other type so converter ownership applies).
     private static IEnumerable<ITypeSymbol> GetElementTypes(INamedTypeSymbol type)
     {
-        if (type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+        if (type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+            || type is { Name: "KeyValuePair", TypeArguments.Length: 2 })
         {
             foreach (var argument in type.TypeArguments)
                 yield return argument;
@@ -190,21 +193,14 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
             yield break;
         }
 
+        // AllInterfaces excludes the type itself, so IEnumerable<T> is checked separately.
+        if (type.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T)
+            yield return type.TypeArguments[0];
+
         foreach (var implemented in type.AllInterfaces)
         {
-            if (implemented.OriginalDefinition.SpecialType != SpecialType.System_Collections_Generic_IEnumerable_T)
-                continue;
-
-            var element = implemented.TypeArguments[0];
-            if (element is INamedTypeSymbol { Name: "KeyValuePair", TypeArguments.Length: 2 } pair)
-            {
-                yield return pair.TypeArguments[0];
-                yield return pair.TypeArguments[1];
-            }
-            else
-            {
-                yield return element;
-            }
+            if (implemented.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T)
+                yield return implemented.TypeArguments[0];
         }
     }
 
