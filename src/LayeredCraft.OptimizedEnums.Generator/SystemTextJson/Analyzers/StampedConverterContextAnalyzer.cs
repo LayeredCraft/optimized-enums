@@ -93,9 +93,14 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         if (!visited.Add(named))
             return;
 
-        // Generic arguments cover collections, dictionaries and Nullable<T>.
-        foreach (var argument in named.TypeArguments)
-            Visit(argument, contextType, location, registered, visited, reported, includeFields, symbols, context);
+        // Type arguments are part of the contract only for Nullable<T>, collections and dictionaries. Any other generic
+        // type is walked through its members (which already carry the substituted type arguments).
+        if (named.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+            || named.AllInterfaces.Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable))
+        {
+            foreach (var argument in named.TypeArguments)
+                Visit(argument, contextType, location, registered, visited, reported, includeFields, symbols, context);
+        }
 
         if (!SymbolEqualityComparer.Default.Equals(named.ContainingAssembly, symbols.Compilation.Assembly))
             return;

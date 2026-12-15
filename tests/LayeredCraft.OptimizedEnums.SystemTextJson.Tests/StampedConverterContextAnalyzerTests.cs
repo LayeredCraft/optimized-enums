@@ -78,7 +78,7 @@ public class StampedConverterContextAnalyzerTests
     {
         var diagnostics = await Analyze(Enum + """
 
-            [JsonSerializable(typeof(List<Color>))]
+            [JsonSerializable(typeof(System.Collections.Generic.List<Color>))]
             public partial class AppContext : JsonSerializerContext { }
             """);
 
@@ -250,5 +250,47 @@ public class StampedConverterContextAnalyzerTests
             """);
 
         diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Does_not_warn_for_generic_argument_unused_by_the_contract()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Envelope<T> { public string Name { get; set; } = ""; [JsonIgnore] public T? Ignored { get; set; } }
+
+            [JsonSerializable(typeof(Envelope<Color>))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Warns_for_generic_argument_used_by_a_member_of_the_contract()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Envelope<T> { public T? Payload { get; set; } }
+
+            [JsonSerializable(typeof(Envelope<Color>))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Warns_for_enum_inside_dictionary_value()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Maps { public System.Collections.Generic.Dictionary<string, Shape> Shapes { get; set; } = new(); }
+
+            [JsonSerializable(typeof(Maps))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Shape");
     }
 }
