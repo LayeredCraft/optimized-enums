@@ -30,6 +30,14 @@ internal static class DiagnosticDescriptors
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    internal static readonly DiagnosticDescriptor UnsupportedValueType = new(
+        "OE2004",
+        "OptimizedEnum value type has no shared JSON converter",
+        "The class '{0}' uses value type '{1}' with ByValue JSON conversion; its generated converter uses the reflection-based JsonSerializer and is not NativeAOT-safe; use string, int, long or Guid, or convert by name",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
     internal static readonly DiagnosticDescriptor GeneratorInternalError = new(
         "OE9002",
         "OptimizedEnums SystemTextJson generator internal error",

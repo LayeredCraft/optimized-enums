@@ -11,7 +11,8 @@ internal sealed record JsonConverterInfo(
     EquatableArray<string> ContainingTypeNames,
     OptimizedEnumJsonConverterType ConverterType,
     EquatableArray<DiagnosticInfo> Diagnostics,
-    LocationInfo? Location
+    LocationInfo? Location,
+    bool HasExplicitJsonConverter = false
 )
 {
     // Location intentionally excluded from equality — position-only changes should not
@@ -25,9 +26,21 @@ internal sealed record JsonConverterInfo(
         && ValueTypeIsReferenceType == other.ValueTypeIsReferenceType
         && ContainingTypeNames == other.ContainingTypeNames
         && ConverterType == other.ConverterType
-        && Diagnostics == other.Diagnostics;
+        && Diagnostics == other.Diagnostics
+        && HasExplicitJsonConverter == other.HasExplicitJsonConverter;
 
-    public override int GetHashCode() =>
-        HashCode.Combine(Namespace, ClassName, FullyQualifiedClassName, ValueTypeFullyQualified,
-            ValueTypeIsReferenceType, ContainingTypeNames, ConverterType, Diagnostics);
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Namespace);
+        hash.Add(ClassName);
+        hash.Add(FullyQualifiedClassName);
+        hash.Add(ValueTypeFullyQualified);
+        hash.Add(ValueTypeIsReferenceType);
+        hash.Add(ContainingTypeNames);
+        hash.Add(ConverterType);
+        hash.Add(Diagnostics);
+        hash.Add(HasExplicitJsonConverter);
+        return hash.ToHashCode();
+    }
 }

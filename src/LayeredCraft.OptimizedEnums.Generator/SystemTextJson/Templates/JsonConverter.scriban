@@ -10,11 +10,11 @@
 #nullable enable
 
 {{ preamble ~}}
-[global::System.Text.Json.Serialization.JsonConverter(typeof({{ converter_class_name }}))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof({{ shared_converter ?? converter_class_name }}))]
 partial class {{ class_name }} { }
-
+{{ if !shared_converter }}
 {{ generated_code_attribute }}
-internal sealed class {{ converter_class_name }}
+public sealed class {{ converter_class_name }}
     : global::System.Text.Json.Serialization.JsonConverter<{{ fully_qualified_class_name }}>
 {
 {{ if is_by_name }}
@@ -98,4 +98,6 @@ internal sealed class {{ converter_class_name }}
         => global::System.Text.Json.JsonSerializer.Serialize(writer, value.Value, options);
 {{ end }}
 {{ end ~}}
-}{{ suffix }}
+}
+{{ end ~}}
+{{ suffix }}

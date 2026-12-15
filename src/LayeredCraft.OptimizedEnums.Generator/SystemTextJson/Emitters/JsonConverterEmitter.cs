@@ -18,8 +18,26 @@ internal static class JsonConverterEmitter
         return $"""[global::System.CodeDom.Compiler.GeneratedCode("{GeneratorName}", "{asm.GetName().Version}")]""";
     }
 
+    private const string SharedNamespace = "global::LayeredCraft.OptimizedEnums.SystemTextJson.";
+
     internal static void Generate(SourceProductionContext context, JsonConverterInfo info)
     {
+        // Explicit [JsonConverter] already registers a converter; stamping again would be CS0579.
+        if (info.HasExplicitJsonConverter)
+            return;
+
+        var valueKind = JsonValueKind.Classify(info.ValueTypeFullyQualified);
+        var isByName = info.ConverterType == OptimizedEnumJsonConverterType.ByName;
+        var sharedConverter = (isByName, valueKind) switch
+        {
+            (true, _) => $"{SharedNamespace}OptimizedEnumNameJsonConverter<{info.FullyQualifiedClassName}, {info.ValueTypeFullyQualified}>",
+            (_, JsonValueKind.String) => $"{SharedNamespace}OptimizedEnumStringValueJsonConverter<{info.FullyQualifiedClassName}>",
+            (_, JsonValueKind.Int) => $"{SharedNamespace}OptimizedEnumInt32ValueJsonConverter<{info.FullyQualifiedClassName}>",
+            (_, JsonValueKind.Long) => $"{SharedNamespace}OptimizedEnumInt64ValueJsonConverter<{info.FullyQualifiedClassName}>",
+            (_, JsonValueKind.Guid) => $"{SharedNamespace}OptimizedEnumGuidValueJsonConverter<{info.FullyQualifiedClassName}>",
+            _ => null,
+        };
+
         var converterSuffix = info.ConverterType == OptimizedEnumJsonConverterType.ByName ? "Name" : "Value";
         var converterClassName = $"{info.ClassName}{converterSuffix}JsonConverter";
         var hintName = info.FullyQualifiedClassName.Replace("global::", "") + ".SystemTextJson.g.cs";
@@ -32,8 +50,9 @@ internal static class JsonConverterEmitter
             info.FullyQualifiedClassName,
             info.ValueTypeFullyQualified,
             info.ValueTypeIsReferenceType,
-            ValueKind = ClassifyValueKind(info.ValueTypeFullyQualified),
-            IsByName = info.ConverterType == OptimizedEnumJsonConverterType.ByName,
+            ValueKind = valueKind,
+            IsByName = isByName,
+            SharedConverter = sharedConverter,
             Preamble = BuildPreamble(info),
             Suffix = BuildSuffix(info),
         };
@@ -52,18 +71,6 @@ internal static class JsonConverterEmitter
                 ex.Message));
         }
     }
-
-    // Value types the generated converter reads and writes with direct Utf8JsonReader/Utf8JsonWriter calls, which
-    // keeps it free of the reflection-based generic JsonSerializer (IL2026/IL3050) under NativeAOT. Anything else
-    // keeps the generic path, which is not AOT-safe and is documented as such.
-    private static string ClassifyValueKind(string valueType) => valueType switch
-    {
-        "string" or "global::System.String" => "string",
-        "int" or "global::System.Int32" => "int",
-        "long" or "global::System.Int64" => "long",
-        "global::System.Guid" => "guid",
-        _ => "other",
-    };
 
     private static string BuildPreamble(JsonConverterInfo info)
     {

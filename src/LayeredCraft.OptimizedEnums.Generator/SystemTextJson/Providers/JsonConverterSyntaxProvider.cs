@@ -11,6 +11,9 @@ internal static class JsonConverterSyntaxProvider
     internal const string AttributeMetadataName =
         "LayeredCraft.OptimizedEnums.SystemTextJson.OptimizedEnumJsonConverterAttribute";
 
+    private const string JsonConverterAttributeName =
+        "System.Text.Json.Serialization.JsonConverterAttribute";
+
     private const string OptimizedEnumBaseMetadataName =
         "LayeredCraft.OptimizedEnums.OptimizedEnum`2";
 
@@ -105,17 +108,36 @@ internal static class JsonConverterSyntaxProvider
         }
 
         var valueTypeSymbol = baseType.TypeArguments[1];
+        var valueTypeFullyQualified = valueTypeSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+        // An explicit, source-authored [JsonConverter] is the supported registration for a same-assembly
+        // JsonSerializerContext; the generator must not stamp a second one (CS0579).
+        var hasExplicitJsonConverter = classSymbol.GetAttributes().Any(static a =>
+            a.AttributeClass?.ToDisplayString() == JsonConverterAttributeName);
+
+        // OE2004: the generated fallback for unsupported value types is not AOT-safe.
+        if (!hasExplicitJsonConverter
+            && converterType == OptimizedEnumJsonConverterType.ByValue
+            && JsonValueKind.Classify(valueTypeFullyQualified) == JsonValueKind.Other)
+        {
+            diagnostics.Add(new DiagnosticInfo(
+                DiagnosticDescriptors.UnsupportedValueType,
+                location,
+                className,
+                valueTypeSymbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+        }
 
         return new JsonConverterInfo(
             Namespace: GetNamespace(classSymbol),
             ClassName: className,
             FullyQualifiedClassName: classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            ValueTypeFullyQualified: valueTypeSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            ValueTypeFullyQualified: valueTypeFullyQualified,
             ValueTypeIsReferenceType: valueTypeSymbol.IsReferenceType,
             ContainingTypeNames: GetContainingTypeDeclarations(classSymbol),
             ConverterType: converterType,
             Diagnostics: diagnostics.ToEquatableArray(),
-            Location: location);
+            Location: location,
+            HasExplicitJsonConverter: hasExplicitJsonConverter);
     }
 
     private static INamedTypeSymbol? FindOptimizedEnumBase(

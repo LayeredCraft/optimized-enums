@@ -12,39 +12,6 @@
 
 namespace MyApp.Domain;
 
-[global::System.Text.Json.Serialization.JsonConverter(typeof(ColorValueJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(global::LayeredCraft.OptimizedEnums.SystemTextJson.OptimizedEnumStringValueJsonConverter<global::MyApp.Domain.Color>))]
 partial class Color { }
 
-[global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.SystemTextJson.Generator", "REPLACED")]
-internal sealed class ColorValueJsonConverter
-    : global::System.Text.Json.Serialization.JsonConverter<global::MyApp.Domain.Color>
-{
-
-    public override global::MyApp.Domain.Color Read(
-        ref global::System.Text.Json.Utf8JsonReader reader,
-        global::System.Type typeToConvert,
-        global::System.Text.Json.JsonSerializerOptions options)
-    {
-
-        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
-            throw new global::System.Text.Json.JsonException(
-                $"Expected a JSON string for Color but got {reader.TokenType}.");
-
-        var value = reader.GetString()!;
-
-
-        if (!global::MyApp.Domain.Color.TryFromValue(value, out var result))
-            throw new global::System.Text.Json.JsonException(
-                $"'{value}' is not a valid value for Color.");
-
-        return result!;
-    }
-
-    public override void Write(
-        global::System.Text.Json.Utf8JsonWriter writer,
-        global::MyApp.Domain.Color value,
-        global::System.Text.Json.JsonSerializerOptions options)
-
-        => writer.WriteStringValue(value.Value);
-
-}
