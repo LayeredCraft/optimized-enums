@@ -93,6 +93,15 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         if (!visited.Add(named))
             return;
 
+        // A converter registered on the context, or declared on the type itself, owns that type's whole contract: neither its
+        // type arguments nor its members are walked. (A generator-stamped enum is handled below.)
+        if (registered.Any(r => ConvertsType(r, named, symbols)))
+            return;
+
+        if (!HasStampedConverterAttribute(named, symbols)
+            && named.GetAttributes().Any(x => SymbolEqualityComparer.Default.Equals(x.AttributeClass, symbols.JsonConverter)))
+            return;
+
         // Type arguments are part of the contract only for Nullable<T>, collections and dictionaries. Any other generic
         // type is walked through its members (which already carry the substituted type arguments).
         if (named.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
@@ -121,14 +130,6 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
             return;
         }
-
-        // A converter registered on the context for this type owns its contract too.
-        if (registered.Any(r => ConvertsType(r, named, symbols)))
-            return;
-
-        // A type with its own [JsonConverter] owns its contract; its members are never walked by the context.
-        if (named.GetAttributes().Any(x => SymbolEqualityComparer.Default.Equals(x.AttributeClass, symbols.JsonConverter)))
-            return;
 
         for (var current = named; current is not null && SymbolEqualityComparer.Default.Equals(current.ContainingAssembly, symbols.Compilation.Assembly); current = current.BaseType)
         {
