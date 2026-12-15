@@ -34,6 +34,11 @@ find "$WORK/consumers" -name '*.csproj' -exec sed -i.bak "s/@VERSION@/$VERSION/g
 for c in app app11; do
   echo "== $c"; (cd "$WORK/consumers/$c" && dotnet build -warnaserror 2>&1 | tail -3 && ! dotnet build -warnaserror --no-incremental 2>&1 | grep -E "CS0436|SYSLIB1220" && dotnet run --no-build | tail -3)
 done
+echo "== same-assembly-explicit (explicit [JsonConverter]: no OE2005, works)"
+(cd "$WORK/consumers/same-assembly-explicit" && dotnet build -warnaserror 2>&1 | tail -3 && dotnet run --no-build | tail -3)
+echo "== gate-same-assembly-stamp (stamped only: OE2005 must warn, runtime must fail)"
+(cd "$WORK/consumers/gate-same-assembly-stamp" && dotnet build -p:TreatWarningsAsErrors=false 2>&1 | grep -q "warning OE2005" && echo "OE2005 reported" \
+  && ! dotnet run --no-build >/dev/null 2>&1 && echo "runtime fails as documented")
 if [[ "${1:-}" == "--aot" ]]; then
   echo "== aot"; (cd "$WORK/consumers/aot" && dotnet publish -c Release -r "$RID" -o "$WORK/aot-out" 2>&1 | tail -3 && "$WORK/aot-out/app" | tail -3)
 fi
