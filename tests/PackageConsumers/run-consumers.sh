@@ -8,12 +8,34 @@ REPO="$(cd "$HERE/../.." && pwd)"
 # Physical path: on macOS mktemp returns /var/..., which MSBuild resolves to /private/var/...; NuGet then treats a ProjectReference as a different project and drops it.
 WORK="$(cd "$(mktemp -d)" && pwd -P)"
 FEED="$WORK/feed"; export NUGET_PACKAGES="$WORK/pkgcache"
-VERSION="2.0.0-local"
+SLN="$REPO/LayeredCraft.OptimizedEnums.slnx"
 mkdir -p "$FEED"
 
-for p in Generator SystemTextJson.Package EFCore; do
-  dotnet pack "$REPO/src/LayeredCraft.OptimizedEnums.$p" -c Release -p:Version=$VERSION -o "$FEED" -nologo -v minimal
-done
+# Publish-sequence check. Reproduces exactly what the shared publish workflows run (LayeredCraft/devops-templates publish-preview.yml and
+# publish-release.yml @ v10.8, as called by .github/workflows/publish-preview.yaml and publish-release.yaml): solution-level restore, build
+# --no-restore with version properties, then pack --no-build -o artifacts. The nested MSBuild calls in the packaging projects must survive
+# --no-build (NETSDK1085), and each sequence must yield exactly the three expected packages.
+publish_sequence() {
+  local name="$1" version="$2"; shift 2
+  local out="$WORK/artifacts-$name"
+  echo "== publish sequence: $name ($version)"
+  dotnet restore "$SLN" -p:Configuration=Release -nologo -v q
+  dotnet build "$SLN" --configuration Release --no-restore /p:Version="$version" "$@" -nologo -v q
+  dotnet pack "$SLN" --configuration Release --no-build -o "$out" /p:Version="$version" "$@" -nologo -v q
+  local expected="LayeredCraft.OptimizedEnums.$version.nupkg LayeredCraft.OptimizedEnums.EFCore.$version.nupkg LayeredCraft.OptimizedEnums.SystemTextJson.$version.nupkg"
+  local actual; actual="$(cd "$out" && ls -- *.nupkg | sort | tr '\n' ' ')"
+  local want; want="$(printf '%s\n' $expected | sort | tr '\n' ' ')"
+  if [ "$actual" != "$want" ]; then echo "FAIL $name: expected [$want] got [$actual]"; exit 1; fi
+  echo "ok  $name produced: $actual"
+}
+
+# preview: version = <base>-preview.<run_number>, no InformationalVersion. release: tag version plus InformationalVersion.
+publish_sequence preview 2.0.0-preview.1
+publish_sequence release 2.0.0 /p:InformationalVersion=2.0.0
+
+# Consumers restore the preview-sequence packages (same bits the preview workflow would push).
+VERSION="2.0.0-preview.1"
+cp "$WORK/artifacts-preview"/*.nupkg "$FEED/"
 
 mkdir -p "$WORK/consumers"; cp -R "$HERE"/. "$WORK/consumers/"; rm -f "$WORK/consumers/run-consumers.sh"
 cat > "$WORK/consumers/nuget.config" <<X

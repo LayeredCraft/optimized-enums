@@ -130,7 +130,7 @@
     <MSBuild
       Projects="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj"
       Targets="Build"
-      Properties="Configuration=$(Configuration)" />
+      Properties="Configuration=$(Configuration);NoBuild=false" />
   </Target>
 
   <!-- Pack generator DLL into analyzers folder -->
