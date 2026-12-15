@@ -13,7 +13,7 @@ Everything here is evidence for a go/no-go on the full implementation. Nothing i
 
 ## Resume point
 
-**UPDATE 2026-12-15: owner approved Option A; P2 (OE2004/OE2005), P3 (packaging, 2.0.0), P4 (CI, consumers) and P5 (docs) done locally; P6 release-readiness review is the next gate. Nothing pushed.** The notes below are history.
+**UPDATE 2026-12-15: owner approved Option A; P2 (OE2004/OE2005), P3 (packaging, 2.0.0), P4 (CI, consumers) and P5 (docs) done locally; P6 validation complete (291/291 incl. Docker RelationalTests, consumers incl. NativeAOT osx-arm64). STOPPED at the publication gate awaiting owner decision on push/PR/publish. Nothing pushed.** The notes below are history.
 
 **UPDATE 2026-12-14 (later): P0 (`66be06e`) and P1 (`57b8f84`) done and closed. P2 gate FAILED: STOPPED for owner decision.** A same-assembly `JsonSerializerContext` does not see a converter stamped by our generator (evidence: `consumers/gate-same-assembly-stamp`). Owner must choose the explicit-attribute alternative before P2 proceeds (options recorded in Beads `oe-o53.3` notes). Context is safe to clear. Docker/Colima was flaky: `RelationalTests` (Testcontainers Postgres) hung; run `dotnet test --solution LayeredCraft.OptimizedEnums.slnx -- --filter-not-class "*RelationalTests"` if Docker misbehaves.
 
