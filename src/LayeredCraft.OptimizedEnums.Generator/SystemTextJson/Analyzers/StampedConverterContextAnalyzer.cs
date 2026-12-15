@@ -108,7 +108,7 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         if (HasStampedConverterAttribute(named, symbols))
         {
             if (!HasExplicitConverter(named, symbols)
-                && !registered.Any(r => r.TypeArguments.Any(a => SymbolEqualityComparer.Default.Equals(a, named)))
+                && !registered.Any(r => ConvertsType(r, named, symbols))
                 && reported.Add(named))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -170,6 +170,24 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
 
             var condition = attribute.NamedArguments.FirstOrDefault(a => a.Key == "Condition");
             return condition.Key is null || condition.Value.Value is 1;
+        }
+
+        return false;
+    }
+
+    // A registered converter covers the enum if it is a shared generic converter over it, or derives from JsonConverter<enum>.
+    private static bool ConvertsType(INamedTypeSymbol converter, INamedTypeSymbol type, Symbols symbols)
+    {
+        if (converter.TypeArguments.Any(a => SymbolEqualityComparer.Default.Equals(a, type)))
+            return true;
+
+        for (var current = converter.BaseType; current is not null; current = current.BaseType)
+        {
+            if (symbols.JsonConverterOfT is not null
+                && SymbolEqualityComparer.Default.Equals(current.OriginalDefinition, symbols.JsonConverterOfT)
+                && current.TypeArguments.Length == 1
+                && SymbolEqualityComparer.Default.Equals(current.TypeArguments[0], type))
+                return true;
         }
 
         return false;
@@ -278,6 +296,8 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
         }
 
         internal INamedTypeSymbol? JsonIgnore { get; }
+        internal INamedTypeSymbol? JsonConverterOfT =>
+            Compilation.GetTypeByMetadataName("System.Text.Json.Serialization.JsonConverter`1");
         internal INamedTypeSymbol? JsonInclude =>
             Compilation.GetTypeByMetadataName("System.Text.Json.Serialization.JsonIncludeAttribute");
 

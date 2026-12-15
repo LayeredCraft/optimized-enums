@@ -293,4 +293,23 @@ public class StampedConverterContextAnalyzerTests
 
         diagnostics.Should().ContainSingle().Which.GetMessage().Should().Contain("Shape");
     }
+
+    [Fact]
+    public async Task Does_not_warn_when_a_non_generic_converter_for_the_enum_is_registered_on_the_context()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class ColorConverter : JsonConverter<Color>
+            {
+                public override Color Read(ref System.Text.Json.Utf8JsonReader reader, System.Type t, System.Text.Json.JsonSerializerOptions o) => Color.Red;
+                public override void Write(System.Text.Json.Utf8JsonWriter w, Color v, System.Text.Json.JsonSerializerOptions o) { }
+            }
+
+            [JsonSourceGenerationOptions(Converters = [typeof(ColorConverter)])]
+            [JsonSerializable(typeof(Paint))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
 }
