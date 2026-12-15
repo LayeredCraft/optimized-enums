@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class Outer_StatusValueConverter
+public sealed class Outer_StatusValueConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::MyApp.Domain.Outer.Status, int>
 {
     public Outer_StatusValueConverter()
@@ -28,7 +28,7 @@ internal sealed class Outer_StatusValueConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class Outer_StatusNameConverter
+public sealed class Outer_StatusNameConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::MyApp.Domain.Outer.Status, global::System.String>
 {
     public Outer_StatusNameConverter()
@@ -43,7 +43,7 @@ internal sealed class Outer_StatusNameConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal static class MyApp_Domain_Outer_StatusEfCoreExtensions
+public static class MyApp_Domain_Outer_StatusEfCoreExtensions
 {
     public static global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::MyApp.Domain.Outer.Status> HasStatusConversionByValue(
         this global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::MyApp.Domain.Outer.Status> builder)

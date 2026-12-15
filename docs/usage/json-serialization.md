@@ -1,6 +1,6 @@
 # JSON Serialization (System.Text.Json)
 
-The `LayeredCraft.OptimizedEnums.SystemTextJson` package adds source-generated, zero-reflection `JsonConverter` support for your OptimizedEnum types. Decorate a class with `[OptimizedEnumJsonConverter]` and the generator emits a concrete converter and wires it up via `[JsonConverter]` automatically — no factory, no runtime type-checking, full AOT compatibility.
+The `LayeredCraft.OptimizedEnums.SystemTextJson` package adds strict, zero-reflection `JsonConverter` support for your OptimizedEnum types. Decorate a class with `[OptimizedEnumJsonConverter]` and the generator wires up a shared converter via `[JsonConverter]` automatically. Requires **net10.0 or net11.0** (2.0+).
 
 ## Installation
 
@@ -54,114 +54,80 @@ That is all the user code required. The generator handles everything else.
 
 ## What Gets Generated
 
-For the `ByName` example above, the generator emits two things into a single `.g.cs` file:
-
-**1. A partial class stub stamped with `[JsonConverter]`:**
+For `string`, `int`, `long` and `Guid` value types with `ByValue`, and for `ByName` with any value type, the generator emits **no converter class**. It stamps a shared converter from the package onto your type:
 
 ```csharp
-[JsonConverter(typeof(OrderStatusNameJsonConverter))]
+[JsonConverter(typeof(global::LayeredCraft.OptimizedEnums.SystemTextJson.OptimizedEnumNameJsonConverter<global::MyApp.Domain.OrderStatus, int>))]
 partial class OrderStatus { }
 ```
 
-This is how System.Text.Json discovers the converter — the attribute is on the type itself, so no manual registration in `JsonSerializerOptions` is ever needed.
+The shared converters are public, sealed and reflection-free. They call the enum's generated `TryFromName` / `TryFromValue` through the static abstract `IOptimizedEnumLookup<TEnum, TValue>` interface that every generated enum implements.
 
-**2. A concrete, non-generic converter:**
+| Strategy and value type | Shared converter |
+|---|---|
+| `ByName`, any value type | `OptimizedEnumNameJsonConverter<TEnum, TValue>` |
+| `ByValue`, `string` | `OptimizedEnumStringValueJsonConverter<TEnum>` |
+| `ByValue`, `int` | `OptimizedEnumInt32ValueJsonConverter<TEnum>` |
+| `ByValue`, `long` | `OptimizedEnumInt64ValueJsonConverter<TEnum>` |
+| `ByValue`, `Guid` | `OptimizedEnumGuidValueJsonConverter<TEnum>` |
 
-```csharp
-[GeneratedCode(...)]
-internal sealed class OrderStatusNameJsonConverter
-    : JsonConverter<global::MyApp.Domain.OrderStatus>
-{
-    public override OrderStatus Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options)
-    {
-        if (reader.TokenType != JsonTokenType.String)
-            throw new JsonException(...);
-
-        var name = reader.GetString()!;
-        if (!OrderStatus.TryFromName(name, out var result))
-            throw new JsonException($"'{name}' is not a valid name for OrderStatus.");
-
-        return result!;
-    }
-
-    public override void Write(
-        Utf8JsonWriter writer,
-        OrderStatus value,
-        JsonSerializerOptions options)
-        => writer.WriteStringValue(value.Name);
-}
-```
+You can also use any of these directly with your own `[JsonConverter(typeof(...))]`, without `[OptimizedEnumJsonConverter]`.
 
 ## ByName Strategy
 
-Serializes using the member's **Name** string. Suitable when your JSON needs to be human-readable or stable across value changes.
-
-```csharp
-[OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByName)]
-public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... }
-```
+Serializes using the member's **Name** string. Deserialization calls `TryFromName` (ordinal, case-sensitive) and accepts only a JSON string. An unrecognised name or wrong token throws `JsonException`.
 
 ```json
 { "status": "Pending" }
 ```
 
-Deserialization calls `TryFromName` with Ordinal string comparison (the same as the hand-written lookup tables). An unrecognised name throws `JsonException`.
-
 ## ByValue Strategy
 
-Serializes using the member's **Value**. Suitable for compact payloads or when matching external integer/string codes.
-
-```csharp
-[OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]
-public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... }
-```
+Serializes using the member's **Value**. Deserialization accepts only the exact JSON token for the value type (a JSON number for `int`/`long`, a string for `string`/`Guid`), then calls `TryFromValue`. An unrecognised value or wrong token throws `JsonException`.
 
 ```json
 { "status": 1 }
 ```
 
-Deserialization delegates to `JsonSerializer.Deserialize<TValue>` for the raw value, then calls `TryFromValue`. An unrecognised value throws `JsonException`.
+### Other value types (OE2004)
 
-## String-Valued Enums
+For a `ByValue` enum whose value type has no shared converter (for example `decimal`), the generator emits a **public** generated converter that uses the generic `JsonSerializer` for the raw value. That path is not NativeAOT-safe, so the generator reports warning [OE2004](../advanced/diagnostics.md#oe2004-value-type-has-no-shared-json-converter). Use `string`, `int`, `long` or `Guid`, or `ByName`.
 
-Both strategies work with any `TValue`, including `string`:
+## Using a JsonSerializerContext
 
-```csharp
-[OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]
-public sealed partial class Color : OptimizedEnum<Color, string>
-{
-    public static readonly Color Red   = new("red",   nameof(Red));
-    public static readonly Color Green = new("green", nameof(Green));
-    public static readonly Color Blue  = new("blue",  nameof(Blue));
+!!! warning "Same-assembly contexts need an explicit converter"
+    A `JsonSerializerContext` in the **same project** as your enum cannot see the `[JsonConverter]` that the generator stamps, because one source generator cannot see another's output. The enum then falls back to the default object converter and fails at runtime. Write the attribute yourself:
 
-    private Color(string value, string name) : base(value, name) { }
-}
-```
+    ```csharp
+    [JsonConverter(typeof(OptimizedEnumNameJsonConverter<OrderStatus, int>))]
+    [OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByName)]
+    public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... }
+    ```
 
-With `ByValue`, the JSON value is `"red"`/`"green"`/`"blue"`. With `ByName`, it is `"Red"`/`"Green"`/`"Blue"`.
+    When an explicit `[JsonConverter]` is present the generator does not stamp a second one. Analyzer warning [OE2005](../advanced/diagnostics.md#oe2005-optimizedenum-in-a-jsonserializercontext-needs-an-explicit-jsonconverter) names the enum, the context and the exact attribute to add.
+
+| Scenario | Works with the stamped converter? |
+|---|---|
+| Plain `JsonSerializer` | Yes |
+| `JsonSerializerContext` in **another assembly** than the enum | Yes |
+| `JsonSerializerContext` in the **same assembly** as the enum | No: add an explicit `[JsonConverter]` (OE2005 warns) |
+
+Explicit registrations are also recognised when placed on a member (`[JsonConverter]` on a property) or on the context via `[JsonSourceGenerationOptions(Converters = [...])]`.
 
 ## AOT and Trimming Safety
 
-Because the generator emits a concrete, non-generic converter for each type, the **converter logic itself** is entirely reflection-free:
+The shared converters are reflection-free and annotated `IsAotCompatible`: no `MakeGenericType`, no `Delegate.CreateDelegate`, and lookups are generated static dictionaries. NativeAOT publish with reflection-based serialization disabled is covered by the package-consumer checks (`tests/PackageConsumers`). The only non-AOT-safe path is the OE2004 fallback converter.
 
-- No `MakeGenericType` — the converter type has `TEnum` baked in at generation time
-- No `Delegate.CreateDelegate`
-- `TryFromName` / `TryFromValue` are themselves source-generated static dictionary lookups
+## Strictness
 
-`[JsonConverter(typeof(...))]` is stamped on the partial class at compile time, so STJ's own source-generation pipeline (`JsonSerializerContext`) can see and wire up the converter without reflection.
-
-!!! note "Converter instantiation"
-    When using `JsonSerializer` without a `JsonSerializerContext`, STJ instantiates the converter class via `Activator.CreateInstance` at startup (once, then caches it). This is standard STJ behaviour and is not specific to this package. To eliminate that last reflection call in NativeAOT scenarios, use a `JsonSerializerContext` — STJ's source gen will hard-wire the converter creation directly.
+The converters reject, with `JsonException`: wrong case in names, wrong JSON token types, and unknown names or values. Behavior is unchanged from the 1.x generated converters.
 
 ## Diagnostics
 
-The SystemTextJson generator emits its own diagnostics with the `OE2xxx` prefix. See [Diagnostics](../advanced/diagnostics.md#systemtextjson-diagnostics) for details.
+The SystemTextJson generator and analyzer emit `OE2xxx` diagnostics. See [Diagnostics](../advanced/diagnostics.md#systemtextjson-diagnostics).
 
 ## Constraints
 
 - The class must inherit from `OptimizedEnum<TEnum, TValue>` (OE2001).
 - The class must be declared `partial` (OE2002).
-- Only one `[OptimizedEnumJsonConverter]` per class (enforced by `AllowMultiple = false` on the attribute and by `[JsonConverter]` itself).
+- Only one `[OptimizedEnumJsonConverter]` per class (`AllowMultiple = false`).

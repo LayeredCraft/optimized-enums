@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Packaging project only: the EF Core source generator is the EFCore flavor of LayeredCraft.OptimizedEnums.Generator. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <PackageId>LayeredCraft.OptimizedEnums.EFCore</PackageId>
+    <AssemblyName>LayeredCraft.OptimizedEnums.EFCore</AssemblyName>
+    <Title>LayeredCraft.OptimizedEnums.EFCore</Title>
+    <Description>Entity Framework Core source-generated converters for LayeredCraft.OptimizedEnums. Decorate your OptimizedEnum class with [OptimizedEnumEfCore] to get zero-reflection, AOT-safe EF Core value converters and comparer generated automatically.</Description>
+    <PackageTags>enum;source-generator;smart-enum;dotnet;csharp;efcore;entity-framework;aot</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Public dependency: consumers get the core package automatically. -->
+    <ProjectReference Include="..\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" />
+  </ItemGroup>
+  <Target Name="BuildEfCoreGenerator" BeforeTargets="Build;Pack;GenerateNuspec">
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj"
+      Targets="Build"
+      Properties="GeneratorFlavor=EFCore;Configuration=$(Configuration)" />
+    <!-- A clean checkout has not restored this project (it is not in this project's restore graph); restore it first. -->
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj"
+      Targets="Restore"
+      Properties="Configuration=$(Configuration);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+    <MSBuild
+      Projects="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj"
+      Targets="Build"
+      Properties="Configuration=$(Configuration)" />
+  </Target>
+  <ItemGroup>
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.Generator\bin\flavors\EFCore\$(Configuration)\LayeredCraft.OptimizedEnums.EFCore.Generator.dll"
+      Pack="true"
+      PackagePath="analyzers/dotnet/cs"
+      Visible="false" />
+    <!-- The public [OptimizedEnumEfCore] attribute (not injected as source since 2.0). -->
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.EFCore.Runtime.dll"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
+    <None
+      Include="..\LayeredCraft.OptimizedEnums.EFCore.Runtime\bin\$(Configuration)\net10.0\LayeredCraft.OptimizedEnums.EFCore.Runtime.xml"
+      Pack="true"
+      PackagePath="lib/net10.0"
+      Visible="false" />
+  </ItemGroup>
+</Project>

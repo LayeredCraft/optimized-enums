@@ -15,7 +15,7 @@
 ## Repo Shape
 - `src/LayeredCraft.OptimizedEnums` is the runtime library. It targets `netstandard2.0`; keep runtime code compatible with that surface area.
 - `src/LayeredCraft.OptimizedEnums.Generator` is the main incremental generator. The real wiring is `OptimizedEnumGenerator` -> `Providers/EnumSyntaxProvider.cs` -> `Emitters/EnumEmitter.cs` -> `Templates/OptimizedEnum.scriban`.
-- `src/LayeredCraft.OptimizedEnums.SystemTextJson.Generator` is a separate incremental generator for `[OptimizedEnumJsonConverter]`; it also injects the attribute definition during post-initialization.
+- `src/LayeredCraft.OptimizedEnums.Generator/SystemTextJson` holds the incremental generator for `[OptimizedEnumJsonConverter]`; it also injects the attribute definition during post-initialization.
 - `tests/LayeredCraft.OptimizedEnums.Tests` covers runtime behavior.
 - `tests/LayeredCraft.OptimizedEnums.Generator.Tests` and `tests/LayeredCraft.OptimizedEnums.SystemTextJson.Tests` are snapshot-style generator tests using Verify.
 - `tests/LayeredCraft.OptimizedEnums.Benchmarks` is BenchmarkDotNet-only and targets `net9.0`.

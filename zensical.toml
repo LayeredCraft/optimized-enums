@@ -36,6 +36,7 @@ nav = [
     { "Base Class" = "api-reference/base-class.md" },
     { "Generated Members" = "api-reference/generated-members.md" }
   ] },
+  { "Migrating to 2.0" = "migration-2.0.md" },
   { "Contributing" = "contributing.md" },
   { "Changelog" = "changelog.md" }
 ]

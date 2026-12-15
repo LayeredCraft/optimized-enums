@@ -91,7 +91,7 @@ internal static class GeneratorTestHelpers
             });
     }
 
-    private static (GeneratorDriver driver, Compilation compilation) GenerateFromSource(
+    internal static (GeneratorDriver driver, Compilation compilation) GenerateFromSource(
         VerifyTestOptions options,
         CancellationToken cancellationToken = default)
     {
@@ -109,12 +109,9 @@ internal static class GeneratorTestHelpers
             .. Net110.References.All.ToList(),
 #elif NET10_0
             .. Net100.References.All.ToList(),
-#elif NET9_0
-            .. Net90.References.All.ToList(),
-#else
-            .. Net80.References.All.ToList(),
 #endif
             MetadataReference.CreateFromFile(typeof(OptimizedEnum<,>).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(OptimizedEnumEfCoreAttribute).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(Microsoft.EntityFrameworkCore.DbContext).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder).Assembly.Location),
         ];

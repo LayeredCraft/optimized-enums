@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.Generator", "REPLACED")]
-partial class DayOfWeek
+partial class DayOfWeek : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<global::MyApp.Domain.DayOfWeek, int>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::MyApp.Domain.DayOfWeek> s_all =
         global::System.Array.AsReadOnly(new global::MyApp.Domain.DayOfWeek[]

@@ -15,7 +15,7 @@ namespace MyApp.Domain;
 partial class Outer
 {
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.Generator", "REPLACED")]
-partial class Status
+partial class Status : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<global::MyApp.Domain.Outer.Status, int>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::MyApp.Domain.Outer.Status> s_all =
         global::System.Array.AsReadOnly(new global::MyApp.Domain.Outer.Status[]

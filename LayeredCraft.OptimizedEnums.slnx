@@ -59,14 +59,19 @@
   <Folder Name="/src/">
     <Project Path="src/LayeredCraft.OptimizedEnums/LayeredCraft.OptimizedEnums.csproj" />
     <Project Path="src/LayeredCraft.OptimizedEnums.Generator/LayeredCraft.OptimizedEnums.Generator.csproj" />
-    <Project Path="src/LayeredCraft.OptimizedEnums.SystemTextJson.Generator/LayeredCraft.OptimizedEnums.SystemTextJson.Generator.csproj" />
-    <Project Path="src/LayeredCraft.OptimizedEnums.EFCore.Generator/LayeredCraft.OptimizedEnums.EFCore.Generator.csproj" />
+    <Project Path="src/LayeredCraft.OptimizedEnums.SystemTextJson/LayeredCraft.OptimizedEnums.SystemTextJson.csproj" />
+    <Project Path="src/LayeredCraft.OptimizedEnums.SystemTextJson.Package/LayeredCraft.OptimizedEnums.SystemTextJson.Package.csproj" />
+    <Project Path="src/LayeredCraft.OptimizedEnums.EFCore/LayeredCraft.OptimizedEnums.EFCore.csproj" />
+    <Project Path="src/LayeredCraft.OptimizedEnums.EFCore.Runtime/LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LayeredCraft.OptimizedEnums.Tests/LayeredCraft.OptimizedEnums.Tests.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.Generator.Tests/LayeredCraft.OptimizedEnums.Generator.Tests.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.SystemTextJson.Tests/LayeredCraft.OptimizedEnums.SystemTextJson.Tests.csproj" />
+    <Project Path="tests/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Fixtures/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Fixtures.csproj" />
+    <Project Path="tests/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Tests/LayeredCraft.OptimizedEnums.SystemTextJson.Runtime.Tests.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.EFCore.Tests/LayeredCraft.OptimizedEnums.EFCore.Tests.csproj" />
+    <Project Path="tests/LayeredCraft.OptimizedEnums.EFCore.DynamoDb.Tests/LayeredCraft.OptimizedEnums.EFCore.DynamoDb.Tests.csproj" />
     <Project Path="tests/LayeredCraft.OptimizedEnums.Benchmarks/LayeredCraft.OptimizedEnums.Benchmarks.csproj" />
   </Folder>
 </Solution>

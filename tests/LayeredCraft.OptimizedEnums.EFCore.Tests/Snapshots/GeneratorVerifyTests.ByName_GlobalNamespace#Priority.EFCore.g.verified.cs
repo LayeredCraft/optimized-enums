@@ -11,7 +11,7 @@
 #nullable enable
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class PriorityValueConverter
+public sealed class PriorityValueConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::Priority, int>
 {
     public PriorityValueConverter()
@@ -26,7 +26,7 @@ internal sealed class PriorityValueConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal sealed class PriorityNameConverter
+public sealed class PriorityNameConverter
     : global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<global::Priority, global::System.String>
 {
     public PriorityNameConverter()
@@ -41,7 +41,7 @@ internal sealed class PriorityNameConverter
 }
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.EFCore.Generator", "REPLACED")]
-internal static class PriorityEfCoreExtensions
+public static class PriorityEfCoreExtensions
 {
     public static global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::Priority> HasPriorityConversionByValue(
         this global::Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<global::Priority> builder)

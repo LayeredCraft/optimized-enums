@@ -23,7 +23,7 @@ public class GeneratorVerifyTests
                         private OrderStatus(int value, string name) : base(value, name) { }
                     }
                     """,
-                ExpectedTrees = 3,
+                ExpectedTrees = 2,
             },
             TestContext.Current.CancellationToken);
 
@@ -48,7 +48,7 @@ public class GeneratorVerifyTests
                         private OrderStatus(int value, string name) : base(value, name) { }
                     }
                     """,
-                ExpectedTrees = 3,
+                ExpectedTrees = 2,
             },
             TestContext.Current.CancellationToken);
 
@@ -71,7 +71,7 @@ public class GeneratorVerifyTests
                         private Priority(int value, string name) : base(value, name) { }
                     }
                     """,
-                ExpectedTrees = 3,
+                ExpectedTrees = 2,
             },
             TestContext.Current.CancellationToken);
 
@@ -96,7 +96,7 @@ public class GeneratorVerifyTests
                         private Color(string value, string name) : base(value, name) { }
                     }
                     """,
-                ExpectedTrees = 3,
+                ExpectedTrees = 2,
             },
             TestContext.Current.CancellationToken);
 
@@ -121,7 +121,7 @@ public class GeneratorVerifyTests
                         private Color(string value, string name) : base(value, name) { }
                     }
                     """,
-                ExpectedTrees = 3,
+                ExpectedTrees = 2,
             },
             TestContext.Current.CancellationToken);
 
@@ -148,7 +148,7 @@ public class GeneratorVerifyTests
                         }
                     }
                     """,
-                ExpectedTrees = 3,
+                ExpectedTrees = 2,
             },
             TestContext.Current.CancellationToken);
 

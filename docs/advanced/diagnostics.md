@@ -124,6 +124,28 @@ public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... 
 public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int> { ... }
 ```
 
+### OE2004 — Value Type Has No Shared JSON Converter
+
+**Severity:** Warning
+
+**Message:** `The class '{0}' uses value type '{1}' with ByValue JSON conversion; its generated converter uses the reflection-based JsonSerializer and is not NativeAOT-safe; use string, int, long or Guid, or convert by name`
+
+**Cause:** `[OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]` on an enum whose value type is not `string`, `int`, `long` or `Guid`. A public generated fallback converter is emitted.
+
+**Fix:** Use a supported value type or `ByName`, or accept the warning if NativeAOT is not required.
+
+### OE2005 — OptimizedEnum in a JsonSerializerContext Needs an Explicit JsonConverter
+
+**Severity:** Warning (analyzer)
+
+**Message:** `The OptimizedEnum '{0}' is reachable from the JsonSerializerContext '{1}' in the same project, which cannot see a generator-stamped converter; add {2} to '{0}'`
+
+**Cause:** A `[JsonSerializable]` type on a `JsonSerializerContext` in the same compilation reaches (directly, through properties, fields, arrays or generic arguments) an enum that relies on the converter stamped by `[OptimizedEnumJsonConverter]`.
+
+**Fix:** Add the named `[JsonConverter(typeof(...))]` to the enum (or to the member, or register it in `[JsonSourceGenerationOptions(Converters = ...)]`). No warning is reported for unrelated enums or already-registered ones.
+
+**Intentionally limited coverage:** OE2005 reports only relationships it can establish reliably: the serializable root type, public instance properties (and public fields that are `[JsonInclude]` or covered by `IncludeFields = true`), arrays, `Nullable<T>`, and the element types of collections and dictionaries. It does not try to reproduce the full System.Text.Json contract rules. It stays silent for members with `[JsonIgnore]`, indexers, types with their own or a context-registered converter, and the extra members of collection types. Uncertain shapes (for example a registered `KeyValuePair` converter combined with a dictionary) are not diagnosed, so the absence of OE2005 does not prove a context is correct. Always register an explicit `[JsonConverter]` on enums used by a same-assembly context.
+
 ## EFCore Diagnostics
 
 The `LayeredCraft.OptimizedEnums.EFCore` generator emits diagnostics with the `OE3xxx` prefix.

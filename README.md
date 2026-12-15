@@ -161,7 +161,7 @@ Two strategies are available: `ByValue` (stores the underlying value) and `ByNam
 dotnet add package LayeredCraft.OptimizedEnums
 ```
 
-Supports **.NET 8.0**, **.NET 9.0**, **.NET 10.0**.
+Supports **.NET 10.0** and **.NET 11.0** (2.0+). Staying on .NET 8 or 9? Use the 1.x releases. See the [2.0 migration guide](https://layeredcraft.github.io/optimized-enums/migration-2.0/).
 
 ## Documentation
 

@@ -104,7 +104,7 @@ public sealed partial class OrderStatus : OptimizedEnum<OrderStatus, int>
 }
 ```
 
-`OrderStatus` now serializes as `"Pending"` / `"Paid"` / `"Shipped"` with no manual converter registration. See [JSON Serialization](../usage/json-serialization.md) for full details on `ByName` vs `ByValue` and AOT safety.
+`OrderStatus` now serializes as `"Pending"` / `"Paid"` / `"Shipped"` with no manual converter registration (a `JsonSerializerContext` in the same project as the enum needs an explicit `[JsonConverter]`; see below). See [JSON Serialization](../usage/json-serialization.md) for full details on `ByName` vs `ByValue` and AOT safety.
 
 ## Next Steps
 

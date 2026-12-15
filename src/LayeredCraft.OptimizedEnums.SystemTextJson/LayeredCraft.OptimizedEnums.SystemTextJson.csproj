@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- net10.0 only: the converters depend on static abstract members (IOptimizedEnumLookup), which netstandard2.0 lacks.
+         netstandard2.0 consumers keep the generated [OptimizedEnumJsonConverter] path. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <!-- PackageId is distinct from the generator package; the generator package packs this DLL into lib/net10.0. -->
+    <PackageId>LayeredCraft.OptimizedEnums.SystemTextJson.Core</PackageId>
+    <AssemblyName>LayeredCraft.OptimizedEnums.SystemTextJson</AssemblyName>
+    <RootNamespace>LayeredCraft.OptimizedEnums.SystemTextJson</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj" />
+  </ItemGroup>
+</Project>

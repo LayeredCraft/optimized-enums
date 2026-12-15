@@ -13,7 +13,7 @@
 namespace MyApp.Domain;
 
 [global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.Generator", "REPLACED")]
-partial class OrderStatus
+partial class OrderStatus : global::LayeredCraft.OptimizedEnums.IOptimizedEnumLookup<global::MyApp.Domain.OrderStatus, int>
 {
     private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::MyApp.Domain.OrderStatus> s_all =
         global::System.Array.AsReadOnly(new global::MyApp.Domain.OrderStatus[]

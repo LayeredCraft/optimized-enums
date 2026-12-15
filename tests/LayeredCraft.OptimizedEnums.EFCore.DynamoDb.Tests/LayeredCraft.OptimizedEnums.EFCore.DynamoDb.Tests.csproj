@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Integration tests of the *generated* EF Core converters against the LayeredCraft DynamoDB provider and DynamoDB Local
+       (Docker). The generator runs as a real analyzer here, unlike LayeredCraft.OptimizedEnums.EFCore.Tests which uses
+       hand-written converters. -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LayeredCraft.OptimizedEnums.EFCore.DynamoDb.Tests</RootNamespace>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="EntityFrameworkCore.DynamoDb" />
+    <PackageReference Include="Testcontainers.DynamoDb" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums\LayeredCraft.OptimizedEnums.csproj" />
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.EFCore.Runtime\LayeredCraft.OptimizedEnums.EFCore.Runtime.csproj" />
+    <ProjectReference Include="..\..\src\LayeredCraft.OptimizedEnums.Generator\LayeredCraft.OptimizedEnums.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" AdditionalProperties="GeneratorFlavor=All" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Layered solution: enums live in efcore-enums (generator private to it); this DbContext project uses the enum assembly's
+       public ConfigureOptimizedEnums() and the public generated converters (what an EF Core compiled model does). -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../efcore-enums/efcore-enums.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="[10.0.14,11.0.0)" />
+  </ItemGroup>
+</Project>

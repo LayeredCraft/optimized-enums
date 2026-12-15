@@ -12,32 +12,6 @@
 
 namespace MyApp.Domain;
 
-[global::System.Text.Json.Serialization.JsonConverter(typeof(OrderStatusValueJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(global::LayeredCraft.OptimizedEnums.SystemTextJson.OptimizedEnumInt32ValueJsonConverter<global::MyApp.Domain.OrderStatus>))]
 partial class OrderStatus { }
 
-[global::System.CodeDom.Compiler.GeneratedCode("LayeredCraft.OptimizedEnums.SystemTextJson.Generator", "REPLACED")]
-internal sealed class OrderStatusValueJsonConverter
-    : global::System.Text.Json.Serialization.JsonConverter<global::MyApp.Domain.OrderStatus>
-{
-
-    public override global::MyApp.Domain.OrderStatus Read(
-        ref global::System.Text.Json.Utf8JsonReader reader,
-        global::System.Type typeToConvert,
-        global::System.Text.Json.JsonSerializerOptions options)
-    {
-
-        var value = global::System.Text.Json.JsonSerializer.Deserialize<int>(ref reader, options);
-
-        if (!global::MyApp.Domain.OrderStatus.TryFromValue(value, out var result))
-            throw new global::System.Text.Json.JsonException(
-                $"'{value}' is not a valid value for OrderStatus.");
-
-        return result!;
-    }
-
-    public override void Write(
-        global::System.Text.Json.Utf8JsonWriter writer,
-        global::MyApp.Domain.OrderStatus value,
-        global::System.Text.Json.JsonSerializerOptions options)
-        => global::System.Text.Json.JsonSerializer.Serialize(writer, value.Value, options);
-}

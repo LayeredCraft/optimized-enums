@@ -47,7 +47,8 @@ This increments a local counter and publishes to `/usr/local/share/nuget/local/`
 
 - Follow existing patterns in the codebase
 - Generator code uses C# latest features (`field` keyword, `extension()` blocks, pattern matching)
-- Runtime code targets `netstandard2.0` — avoid APIs not available there
+- Runtime and converter assemblies target `net10.0`; the source generator targets `netstandard2.0` because Roslyn loads analyzers on that contract
+- Run `bash tests/PackageConsumers/run-consumers.sh --aot` to build real consumers against packed packages
 
 ## License
 
