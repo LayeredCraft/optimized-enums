@@ -103,4 +103,37 @@ public class SharedConverterStampingTests
             .Where(d => d.Severity == DiagnosticSeverity.Error)
             .Should().BeEmpty();
     }
+    [Theory]
+    [InlineData("private sealed")]
+    [InlineData("protected sealed")]
+    [InlineData("private protected sealed")]
+    [InlineData("protected internal sealed")]
+    [InlineData("internal sealed")]
+    [InlineData("public sealed")]
+    public void Fallback_converter_for_nested_enum_compiles_for_every_accessibility(string modifiers)
+    {
+        var source = $$"""
+            using LayeredCraft.OptimizedEnums;
+            using LayeredCraft.OptimizedEnums.SystemTextJson;
+
+            namespace MyApp.Domain;
+
+            public partial class Outer
+            {
+                [OptimizedEnumJsonConverter(OptimizedEnumJsonConverterType.ByValue)]
+                {{modifiers}} partial class Thing : OptimizedEnum<Thing, decimal>
+                {
+                    public static readonly Thing A = new(1m, nameof(A));
+                    private Thing(decimal value, string name) : base(value, name) { }
+                }
+            }
+            """;
+        var (driver, compilation) = GeneratorTestHelpers.GenerateFromSource(
+            new VerifyTestOptions { SourceCode = source }, TestContext.Current.CancellationToken);
+        driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+
+        output.GetDiagnostics(TestContext.Current.CancellationToken)
+            .Where(d => d.Severity == DiagnosticSeverity.Error)
+            .Should().BeEmpty();
+    }
 }

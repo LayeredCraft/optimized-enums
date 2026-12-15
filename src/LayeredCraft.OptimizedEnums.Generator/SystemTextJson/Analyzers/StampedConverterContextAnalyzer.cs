@@ -83,7 +83,12 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (type is not INamedTypeSymbol named || !visited.Add(named))
+        if (type is not INamedTypeSymbol annotated)
+            return;
+
+        // Nullable annotations must not affect identity or the suggested registration ("Color?" is not a valid type argument).
+        var named = (INamedTypeSymbol)annotated.WithNullableAnnotation(NullableAnnotation.None);
+        if (!visited.Add(named))
             return;
 
         // Generic arguments cover collections, dictionaries and Nullable<T>.
@@ -121,6 +126,9 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
                 if (member.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, symbols.JsonConverter)))
                     continue;
 
+                if (IsAlwaysIgnored(member, symbols))
+                    continue;
+
                 var memberType = member switch
                 {
                     IPropertySymbol property => property.Type,
@@ -132,6 +140,24 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
                     Visit(memberType, contextType, location, registered, visited, reported, symbols, context);
             }
         }
+    }
+
+    // [JsonIgnore] without a Condition (or with Condition = Always) removes the member from the contract entirely.
+    private static bool IsAlwaysIgnored(ISymbol member, Symbols symbols)
+    {
+        if (symbols.JsonIgnore is null)
+            return false;
+
+        foreach (var attribute in member.GetAttributes())
+        {
+            if (!SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, symbols.JsonIgnore))
+                continue;
+
+            var condition = attribute.NamedArguments.FirstOrDefault(a => a.Key == "Condition");
+            return condition.Key is null || condition.Value.Value is 1;
+        }
+
+        return false;
     }
 
     private static bool HasStampedConverterAttribute(INamedTypeSymbol type, Symbols symbols) =>
@@ -224,7 +250,10 @@ public sealed class StampedConverterContextAnalyzer : DiagnosticAnalyzer
             SourceGenOptions = sourceGenOptions;
             EnumAttribute = enumAttribute;
             OptimizedEnumBase = optimizedEnumBase;
+            JsonIgnore = compilation.GetTypeByMetadataName("System.Text.Json.Serialization.JsonIgnoreAttribute");
         }
+
+        internal INamedTypeSymbol? JsonIgnore { get; }
 
         internal Compilation Compilation { get; }
         internal INamedTypeSymbol Context { get; }

@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `[OptimizedEnumJsonConverter]`, `OptimizedEnumJsonConverterType` and `[OptimizedEnumEfCore]` are public types in package assemblies instead of injected source (removes CS0436/SYSLIB1220 traps). The `OptimizedEnumsSystemTextJsonGenerator` opt-out is gone.
 - Generated per-enum JSON converters are replaced by shared converters for `string`/`int`/`long`/`Guid` ByValue and all ByName.
 - A same-assembly `JsonSerializerContext` requires an explicit `[JsonConverter]` on the enum.
+- `int`/`long` ByValue enums no longer honor `JsonSerializerOptions.NumberHandling`; the shared converters read and write JSON numbers only.
+- `LayeredCraft.OptimizedEnums.SystemTextJson` and `LayeredCraft.OptimizedEnums.EFCore` no longer flow the core generator transitively; install `LayeredCraft.OptimizedEnums` where enums are defined.
 
 ### Added
 - `IOptimizedEnumLookup<TSelf, TValue>` static-abstract lookup interface, implemented by every generated enum

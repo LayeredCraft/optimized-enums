@@ -8,11 +8,10 @@ REPO="$(cd "$HERE/../.." && pwd)"
 WORK="$(mktemp -d)"
 FEED="$WORK/feed"; export NUGET_PACKAGES="$WORK/pkgcache"
 VERSION="2.0.0-local"
-RID="${RID:-$(dotnet --info | sed -n 's/^ *RID: *//p' | head -1)}"
 mkdir -p "$FEED"
 
 for p in Generator SystemTextJson.Package EFCore; do
-  dotnet pack "$REPO/src/LayeredCraft.OptimizedEnums.$p" -c Release -p:Version=$VERSION -o "$FEED" >/dev/null
+  dotnet pack "$REPO/src/LayeredCraft.OptimizedEnums.$p" -c Release -p:Version=$VERSION -o "$FEED" -nologo -v minimal
 done
 
 mkdir -p "$WORK/consumers"; cp -R "$HERE"/. "$WORK/consumers/"; rm -f "$WORK/consumers/run-consumers.sh"
@@ -39,9 +38,11 @@ echo "== unsupported-net9 (2.0 supports net10.0+; restore must fail clearly)"
 echo "== same-assembly-explicit (explicit [JsonConverter]: no OE2005, works)"
 (cd "$WORK/consumers/same-assembly-explicit" && dotnet build -warnaserror 2>&1 | tail -3 && dotnet run --no-build | tail -3)
 echo "== gate-same-assembly-stamp (stamped only: OE2005 must warn, runtime must fail)"
-(cd "$WORK/consumers/gate-same-assembly-stamp" && dotnet build -p:TreatWarningsAsErrors=false 2>&1 | grep -q "warning OE2005" && echo "OE2005 reported" \
-  && ! dotnet run --no-build >/dev/null 2>&1 && echo "runtime fails as documented")
+(cd "$WORK/consumers/gate-same-assembly-stamp" \
+  && build_out="$(dotnet build -p:TreatWarningsAsErrors=false 2>&1)" && grep -q "warning OE2005" <<<"$build_out" && echo "OE2005 reported" \
+  && { run_out="$(dotnet run --no-build 2>&1)" && { echo "expected the stamped-only context to fail at runtime"; exit 1; } || true; } \
+  && grep -q "JsonException" <<<"$run_out" && echo "runtime fails as documented (JsonException)")
 if [[ "${1:-}" == "--aot" ]]; then
-  echo "== aot"; (cd "$WORK/consumers/aot" && dotnet publish -c Release -r "$RID" -o "$WORK/aot-out" 2>&1 | tail -3 && "$WORK/aot-out/app" | tail -3)
+  echo "== aot"; (cd "$WORK/consumers/aot" && dotnet publish -c Release --use-current-runtime -o "$WORK/aot-out" 2>&1 | tail -3 && "$WORK/aot-out/app" | tail -3)
 fi
 echo "work dir: $WORK"

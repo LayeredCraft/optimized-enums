@@ -13,7 +13,7 @@ internal sealed record JsonConverterInfo(
     EquatableArray<DiagnosticInfo> Diagnostics,
     LocationInfo? Location,
     bool HasExplicitJsonConverter = false,
-    bool IsPubliclyAccessible = true
+    string ConverterAccessibility = "public"
 )
 {
     // Location intentionally excluded from equality — position-only changes should not
@@ -29,7 +29,7 @@ internal sealed record JsonConverterInfo(
         && ConverterType == other.ConverterType
         && Diagnostics == other.Diagnostics
         && HasExplicitJsonConverter == other.HasExplicitJsonConverter
-        && IsPubliclyAccessible == other.IsPubliclyAccessible;
+        && ConverterAccessibility == other.ConverterAccessibility;
 
     public override int GetHashCode()
     {
@@ -43,7 +43,7 @@ internal sealed record JsonConverterInfo(
         hash.Add(ConverterType);
         hash.Add(Diagnostics);
         hash.Add(HasExplicitJsonConverter);
-        hash.Add(IsPubliclyAccessible);
+        hash.Add(ConverterAccessibility);
         return hash.ToHashCode();
     }
 }

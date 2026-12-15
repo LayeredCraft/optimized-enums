@@ -143,4 +143,48 @@ public class StampedConverterContextAnalyzerTests
 
         (await Analyze(source)).Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Does_not_warn_for_JsonIgnore_member()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Ignored { [JsonIgnore] public Color? Color { get; set; } }
+
+            [JsonSerializable(typeof(Ignored))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Still_warns_for_JsonIgnore_with_a_condition_other_than_Always()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Conditional { [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Color? Color { get; set; } }
+
+            [JsonSerializable(typeof(Conditional))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        diagnostics.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Suggested_converter_for_nullable_property_names_the_non_nullable_enum()
+    {
+        var diagnostics = await Analyze(Enum + """
+
+            public sealed class Nullable { public Shape? Shape { get; set; } public Color? Color { get; set; } }
+
+            [JsonSerializable(typeof(Nullable))]
+            public partial class AppContext : JsonSerializerContext { }
+            """);
+
+        var messages = diagnostics.Select(d => d.GetMessage()).ToList();
+        messages.Should().HaveCount(2);
+        messages.Should().OnlyContain(m => !m.Contains("?"));
+    }
 }
