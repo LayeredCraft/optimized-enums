@@ -13,14 +13,14 @@
     <PackageVersion Include="Basic.Reference.Assemblies.Net90" Version="1.8.15" />
     <PackageVersion Include="Basic.Reference.Assemblies.Net100" Version="1.8.15" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageVersion Include="Meziantou.Polyfill" Version="1.0.173" />
+    <PackageVersion Include="Meziantou.Polyfill" Version="1.0.177" />
     <PackageVersion Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis" Version="5.0.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.404" />
-    <PackageVersion Include="Scriban" Version="7.6.1" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.405" />
+    <PackageVersion Include="Scriban" Version="7.7.0" />
     <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
     <PackageVersion Include="Verify.XunitV3" Version="31.28.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
@@ -33,7 +33,7 @@
        Pin each per-TargetFramework with bounded ranges so Dependabot can raise
        lower bounds without crossing into the next major/preview line. -->
   <ItemGroup Label="STJ pinned for netstandard" Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'netstandard2.1'">
-    <PackageVersion Include="System.Text.Json" Version="[10.0.9, 11.0.0)" />
+    <PackageVersion Include="System.Text.Json" Version="[10.0.16, 11.0.0)" />
   </ItemGroup>
   <ItemGroup Label="Microsoft (TFM pinned)" Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'netstandard2.1'">
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="[8.0.26, 9.0.0)" />
